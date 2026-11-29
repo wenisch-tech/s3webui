@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.13.2 - 2026-11-29
+
+### [1.13.2](https://github.com/wenisch-tech/s3webui/compare/v1.13.1...v1.13.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **deps:** update aws-java-sdk-v2 monorepo to v2.59.11 ([061f92b](https://github.com/wenisch-tech/s3webui/commit/061f92befddc6ade5c2e6bae7e2a6baccdcdd49f))
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.13.2
+
+
 ## v1.13.1 - 2026-11-26
 
 ### [1.13.1](https://github.com/wenisch-tech/s3webui/compare/v1.13.0...v1.13.1) (2026-11-26)
