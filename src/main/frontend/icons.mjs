@@ -5,6 +5,7 @@ import archiveBox from 'heroicons/24/outline/archive-box.svg';
 import adjustmentsHorizontal from 'heroicons/24/outline/adjustments-horizontal.svg';
 import arrowDownTray from 'heroicons/24/outline/arrow-down-tray.svg';
 import arrowPath from 'heroicons/24/outline/arrow-path.svg';
+import arrowLeft from 'heroicons/24/outline/arrow-left.svg';
 import arrowRightEndOnRectangle from 'heroicons/24/outline/arrow-right-end-on-rectangle.svg';
 import arrowRightStartOnRectangle from 'heroicons/24/outline/arrow-right-start-on-rectangle.svg';
 import arrowRight from 'heroicons/24/outline/arrow-right.svg';
@@ -52,6 +53,7 @@ import shieldExclamation from 'heroicons/24/outline/shield-exclamation.svg';
 import squares2x2 from 'heroicons/24/outline/squares-2x2.svg';
 import tableCells from 'heroicons/24/outline/table-cells.svg';
 import trash from 'heroicons/24/outline/trash.svg';
+import identification from 'heroicons/24/outline/identification.svg';
 import userCircle from 'heroicons/24/outline/user-circle.svg';
 import userPlus from 'heroicons/24/outline/user-plus.svg';
 import users from 'heroicons/24/outline/users.svg';
@@ -67,6 +69,7 @@ export const ICONS = {
   'arrow-down-tray': arrowDownTray,
   'arrow-path': arrowPath,
   'arrow-right-end-on-rectangle': arrowRightEndOnRectangle,
+  'arrow-left': arrowLeft,
   'arrow-right-start-on-rectangle': arrowRightStartOnRectangle,
   'arrow-right': arrowRight,
   'arrow-up': arrowUp,
@@ -115,6 +118,7 @@ export const ICONS = {
   sun,
   'table-cells': tableCells,
   trash,
+  'identification': identification,
   'user-circle': userCircle,
   'user-plus': userPlus,
   users,
