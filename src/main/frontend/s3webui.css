@@ -553,6 +553,12 @@
     @apply border-t;
   }
   /* The card is a flex column capped to the viewport: header and footer stay pinned, only the body scrolls. */
+  .session-search-bar {
+    @apply sticky -top-4 z-10 -mx-4 bg-white px-4 pb-3 pt-1;
+  }
+  html[data-theme='dark'] .session-search-bar {
+    @apply bg-slate-900;
+  }
   .modal-body {
     @apply min-h-0 overflow-y-auto overscroll-contain p-4;
   }

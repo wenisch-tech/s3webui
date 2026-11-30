@@ -126,7 +126,7 @@
     aria-modal="true"
     aria-labelledby="s3SessionTitle"
   >
-    <div class="modal-card">
+    <div class="modal-card max-w-2xl!">
       <div class="modal-header">
         <div>
           <p class="eyebrow">Storage session</p>
@@ -147,7 +147,22 @@
           Select a key granted to your account, or connect with your own credentials when allowed.
         </p>
         <div id="s3SessionError" class="alert alert-error hidden mb-3"></div>
-        <div id="s3SessionKeys"><div id="s3SessionKeyList" class="grid gap-2"></div></div>
+        <div id="s3SessionPick">
+        <div id="s3SessionKeys">
+          <div class="session-search-bar">
+          <input
+            id="s3SessionSearch"
+            class="input"
+            type="search"
+            placeholder="Search keys by name, endpoint or access key"
+            aria-label="Search S3 keys"
+            autocomplete="off"
+            oninput="filterS3SessionKeys()"
+          />
+          </div>
+          <div id="s3SessionKeyList" class="grid gap-2"></div>
+          <p id="s3SessionNoMatch" class="empty-state hidden p-4 text-sm">No keys match your search.</p>
+        </div>
         <div id="s3SessionNoKeys" class="empty-state hidden p-6">
           <i data-icon="key" class="mx-auto"></i>
           <p class="mt-2 text-sm">No stored S3 keys are available to this account.</p>
@@ -160,7 +175,8 @@
             Ask an administrator to grant you a key.
           </p>
         </div>
-        <div id="s3SessionOwn" class="mt-5 border-t pt-5">
+        </div>
+        <div id="s3SessionOwn" class="hidden">
           <h3 class="mb-3 text-base font-semibold">Use your own credentials</h3>
           <div class="grid gap-3 sm:grid-cols-2">
             <label>
@@ -195,13 +211,23 @@
             Connect with these credentials
           </button>
         </div>
-        <div id="s3SessionEscape" class="mt-5 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+      </div>
+      <div id="s3SessionFooter" class="modal-footer flex-wrap border-t">
+        <button id="s3SessionOwnToggle" class="btn-secondary hidden" type="button" onclick="toggleS3OwnCredentials()">
+          <span id="s3SessionOwnIcon"><i data-icon="identification" aria-hidden="true"></i></span>
+          <span id="s3SessionKeysIcon" class="hidden"><i data-icon="arrow-left" aria-hidden="true"></i></span>
+          <span id="s3SessionOwnToggleLabel">Use your own credentials</span>
+        </button>
+        <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
           <a th:if="${isAdmin}" class="btn-secondary" th:href="@{/admin/settings}">
             <i data-icon="cog-6-tooth" aria-hidden="true"></i>
             Go to settings
           </a>
           <form th:if="${!authenticationDisabled}" th:action="@{/logout}" method="post">
-            <button class="btn-secondary" type="submit">Sign out</button>
+            <button class="btn-secondary" type="submit">
+              <i data-icon="arrow-right-start-on-rectangle" aria-hidden="true"></i>
+              Sign out
+            </button>
           </form>
         </div>
       </div>

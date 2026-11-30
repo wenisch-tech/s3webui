@@ -14,7 +14,9 @@ import tech.wenisch.s3webui.model.ResolvedCredential;
 import tech.wenisch.s3webui.model.S3CredentialView;
 
 import java.io.Serializable;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Holds the S3 key the current user picked for this browser session and turns it into the settings
@@ -42,6 +44,22 @@ public class S3ConnectionSettingsService {
     /** The keys the signed-in user may choose from. */
     public List<S3CredentialView> listAvailableCredentials() {
         return credentialAccessService.listAccessible(currentAuthentication());
+    }
+
+    /**
+     * Access keys of the available keys, by key id, for the key picker's search box. Only keys the user may
+     * reveal are included, so searching never exposes an access key that the reveal setting withholds.
+     */
+    public Map<String, String> listSearchableAccessKeys() {
+        Authentication authentication = currentAuthentication();
+        boolean revealForAll = appSettingsService.areUsersAllowedToRevealKeys();
+        Map<String, String> accessKeys = new LinkedHashMap<>();
+        for (S3CredentialView view : credentialAccessService.listAccessible(authentication)) {
+            if (revealForAll || view.allowReveal()) {
+                accessKeys.put(view.id(), credentialAccessService.resolve(authentication, view.id()).accessKey());
+            }
+        }
+        return accessKeys;
     }
 
     public boolean isUserSuppliedCredentialsAllowed() {

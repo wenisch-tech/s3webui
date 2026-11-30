@@ -15,6 +15,7 @@ import tech.wenisch.s3webui.service.S3ConnectionSettingsService;
 import tech.wenisch.s3webui.service.GlobalSearchService;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Drives the key picker shown after sign-in and the switcher in the navbar.
@@ -40,7 +41,8 @@ public class S3SessionController {
                 s3ConnectionSettingsService.getActiveCredentialName(),
                 s3ConnectionSettingsService.isUserSuppliedCredentialsAllowed(),
                 s3ConnectionSettingsService.areUsersAllowedToRevealKeys(),
-                s3ConnectionSettingsService.listAvailableCredentials()
+                s3ConnectionSettingsService.listAvailableCredentials(),
+                s3ConnectionSettingsService.listSearchableAccessKeys()
         );
     }
 
@@ -89,7 +91,8 @@ public class S3SessionController {
             String activeCredentialName,
             boolean allowOwnCredentials,
             boolean allowUsersToRevealKeys,
-            List<S3CredentialView> credentials
+            List<S3CredentialView> credentials,
+            Map<String, String> accessKeys
     ) {
     }
 }
