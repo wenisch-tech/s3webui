@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.13.3 - 2026-11-30
+
+### [1.13.3](https://github.com/wenisch-tech/s3webui/compare/v1.13.2...v1.13.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* ensure signout and if applicable settings are displayed to user when no key is configured ([de0a695](https://github.com/wenisch-tech/s3webui/commit/de0a6950b009e1295dd131557480c75960336082))
+* improved handling when a bigger number of keys is configured. Added searchbar and moved custom credentials to own dialog ([0735653](https://github.com/wenisch-tech/s3webui/commit/0735653d786ad1810122580acf8116d01b9519a3))
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.13.3
+
+
 ## v1.13.2 - 2026-11-29
 
 ### [1.13.2](https://github.com/wenisch-tech/s3webui/compare/v1.13.1...v1.13.2) (2026-11-29)
