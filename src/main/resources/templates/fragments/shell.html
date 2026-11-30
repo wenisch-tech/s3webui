@@ -151,6 +151,14 @@
         <div id="s3SessionNoKeys" class="empty-state hidden p-6">
           <i data-icon="key" class="mx-auto"></i>
           <p class="mt-2 text-sm">No stored S3 keys are available to this account.</p>
+          <p class="mt-1 text-sm text-slate-500" th:if="${isAdmin}">
+            Add an S3 key in the
+            <a class="font-medium text-teal-700 underline hover:no-underline" th:href="@{/admin/settings}">settings</a>
+            to get started.
+          </p>
+          <p class="mt-1 text-sm text-slate-500" th:unless="${isAdmin}">
+            Ask an administrator to grant you a key.
+          </p>
         </div>
         <div id="s3SessionOwn" class="mt-5 border-t pt-5">
           <h3 class="mb-3 text-base font-semibold">Use your own credentials</h3>
@@ -186,6 +194,15 @@
             <i data-icon="link" aria-hidden="true"></i>
             Connect with these credentials
           </button>
+        </div>
+        <div id="s3SessionEscape" class="mt-5 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+          <a th:if="${isAdmin}" class="btn-secondary" th:href="@{/admin/settings}">
+            <i data-icon="cog-6-tooth" aria-hidden="true"></i>
+            Go to settings
+          </a>
+          <form th:if="${!authenticationDisabled}" th:action="@{/logout}" method="post">
+            <button class="btn-secondary" type="submit">Sign out</button>
+          </form>
         </div>
       </div>
     </div>
