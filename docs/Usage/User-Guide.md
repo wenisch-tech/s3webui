@@ -27,6 +27,15 @@ To copy or move data to a different S3 key, use **Migrate** from the bucket menu
 
 Use **New folder** to create a virtual prefix. Removing a folder means deleting its contents; S3 does not have physical folders.
 
+## Drag and drop
+
+Drag files from your computer into the browser window. A frame and a hint show where they will go, and the bucket or folder under the pointer is highlighted:
+
+- On the dashboard, drop onto a bucket card or list row.
+- Inside a bucket, drop onto a folder, or anywhere else to use the current folder.
+
+The upload dialog then opens with the files listed; select **Upload** to start. Whole folders cannot be dropped.
+
 ## Image previews
 
 JPEG, PNG, GIF, WebP, BMP and AVIF files show a thumbnail in the object listing. Hover over the thumbnail or the file name for a larger preview, and click the thumbnail, the file name or the preview button (eye) for the full view. Other files, including SVG, behave as before.

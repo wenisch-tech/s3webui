@@ -768,6 +768,49 @@
   .drop-zone.dragover {
     @apply border-brand-500 bg-brand-500/15;
   }
+  /* While files are dragged: a frame and a hint over a page that stays visible, so one can aim. */
+  .file-drop {
+    @apply pointer-events-none invisible fixed inset-0 z-40 flex items-end justify-center bg-brand-500/5 p-6 opacity-0;
+    box-shadow: inset 0 0 0 4px var(--color-brand-500), inset 0 0 4rem color-mix(in srgb, var(--color-brand-500) 30%, transparent);
+    transition: opacity .15s ease-out, visibility .15s;
+  }
+  body.is-dragging-files .file-drop {
+    @apply visible opacity-100;
+  }
+  .file-drop-hint {
+    @apply flex max-w-full items-center gap-3 break-all rounded-full bg-brand-700 px-6 py-3.5 text-base font-semibold text-white shadow-2xl;
+  }
+  .file-drop-hint svg {
+    @apply size-7 shrink-0;
+  }
+  body.is-dragging-files .file-drop-hint svg {
+    animation: file-drop-bob 1s ease-in-out infinite;
+  }
+  @keyframes file-drop-bob {
+    50% { translate: 0 -0.3rem; }
+  }
+  body.is-dragging-files [data-drop-bucket],
+  body.is-dragging-files tr[data-object-directory='true'] {
+    outline: 2px dashed color-mix(in srgb, var(--color-brand-500) 55%, transparent);
+    outline-offset: -3px;
+  }
+  body.is-dragging-files .drop-target.drop-target {
+    @apply bg-brand-500/20;
+    outline: 3px solid var(--color-brand-500);
+  }
+  body.is-dragging-files .bucket-card,
+  body.is-dragging-files .card-view tbody tr {
+    transition: scale .15s ease-out, box-shadow .15s ease-out;
+  }
+  body.is-dragging-files .bucket-card.drop-target,
+  body.is-dragging-files .card-view tbody tr.drop-target {
+    @apply shadow-xl;
+    scale: 1.03;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.is-dragging-files .file-drop-hint svg { animation: none; }
+    body.is-dragging-files .drop-target.drop-target { scale: 1; transition: none; }
+  }
   .drop-zone.compact {
     @apply p-4;
   }

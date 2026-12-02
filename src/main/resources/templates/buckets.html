@@ -127,7 +127,7 @@
         <article
           class="bucket-card"
           th:each="bucket : ${buckets}"
-          th:attr="data-bucket-url=@{/buckets/{b}(b=${bucket.name})}"
+          th:attr="data-bucket-url=@{/buckets/{b}(b=${bucket.name})},data-drop-bucket=${bucket.name}"
         >
           <div class="bucket-card-header">
             <div class="bucket-icon"><i data-icon="archive-box" aria-hidden="true"></i></div>
@@ -272,7 +272,7 @@
             <tbody id="bucketTableBody">
               <tr
                 th:each="bucket : ${buckets}"
-                th:attr="data-name=${bucket.name},data-created=${bucket.creationDate != null ? bucket.creationDate.toEpochMilli() : 0},data-created-label=${bucket.creationDate != null ? #temporals.format(bucket.creationDate, 'yyyy-MM-dd') : 'Unknown date'},data-stats-state=loading"
+                th:attr="data-drop-bucket=${bucket.name},data-name=${bucket.name},data-created=${bucket.creationDate != null ? bucket.creationDate.toEpochMilli() : 0},data-created-label=${bucket.creationDate != null ? #temporals.format(bucket.creationDate, 'yyyy-MM-dd') : 'Unknown date'},data-stats-state=loading"
               >
                 <td>
                   <a
@@ -420,6 +420,7 @@
         </div>
       </div>
     </div>
+    <div th:replace="~{fragments/upload :: upload}"></div>
     <div th:replace="~{fragments/shell :: footer}"></div>
     <div th:replace="~{fragments/shell :: scripts}"></div>
     <script>
