@@ -18,6 +18,12 @@
           </button>
         </div>
         <div class="modal-body">
+          <div id="uploadResult" class="upload-result hidden" role="status">
+            <div class="upload-result-badge"><i data-icon="check"></i></div>
+            <h3 id="uploadResultTitle"></h3>
+            <p id="uploadResultText"></p>
+            <ul id="uploadResultList"></ul>
+          </div>
           <div
             id="dropZone"
             class="drop-zone"
@@ -53,13 +59,16 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn-secondary" onclick="closeDialog('uploadModal')">Cancel</button>
+          <button id="uploadCancelBtn" class="btn-secondary" onclick="closeDialog('uploadModal')">Cancel</button>
           <button
             id="uploadAnotherBtn"
             class="btn-secondary hidden"
             onclick="prepareNextUploadBatch()"
           >
-            Upload another batch
+            Upload more files
+          </button>
+          <button id="uploadDoneBtn" class="btn-primary ml-auto hidden" onclick="closeDialog('uploadModal')">
+            Close
           </button>
           <button id="startUploadBtn" class="btn-primary" onclick="startUpload()">
             <i data-icon="arrow-up-tray"></i>

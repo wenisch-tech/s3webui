@@ -841,6 +841,106 @@
   .upload-remove svg {
     @apply size-4;
   }
+  /* Once a batch starts nothing more can be chosen; once it ends only the result is shown. */
+  .is-uploading .drop-zone,
+  .is-finished .upload-summary,
+  .is-finished #fileList,
+  .is-finished #overallProgressArea {
+    @apply hidden;
+  }
+  #uploadModal.is-finished:has(.drop-zone.dragover) .modal-card {
+    outline: 3px dashed var(--color-brand-500);
+  }
+  .upload-result {
+    @apply flex flex-col items-center px-2 pb-1 pt-6 text-center;
+    --tone: var(--color-good-500);
+  }
+  .upload-result[data-tone='partial'] {
+    --tone: var(--color-warn-500);
+  }
+  .upload-result[data-tone='failed'] {
+    --tone: var(--color-bad-500);
+  }
+  html[data-theme='dark'] .upload-result {
+    --tone: #34d399;
+  }
+  html[data-theme='dark'] .upload-result[data-tone='partial'] {
+    --tone: #fbbf24;
+  }
+  html[data-theme='dark'] .upload-result[data-tone='failed'] {
+    --tone: #fb7185;
+  }
+  .upload-result.hidden {
+    @apply hidden;
+  }
+  .upload-result-badge {
+    @apply grid size-20 place-items-center rounded-full;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    box-shadow: 0 0 0 0.6rem color-mix(in srgb, var(--tone) 6%, transparent);
+    animation: upload-result-pop .45s cubic-bezier(.2, 1.4, .4, 1) both;
+  }
+  .upload-result-badge svg {
+    @apply size-10;
+    stroke-width: 2.25;
+  }
+  .upload-result h3 {
+    @apply mt-6 text-xl font-semibold tracking-tight text-slate-950;
+  }
+  .upload-result p {
+    @apply mt-1 max-w-full break-all text-sm text-slate-500;
+  }
+  .upload-result ul {
+    @apply mt-5 max-h-52 w-full overflow-y-auto rounded-lg border border-slate-700/15 text-left text-sm;
+  }
+  .upload-result li {
+    @apply flex items-center gap-2.5 border-t border-slate-700/10 px-3 py-2;
+  }
+  .upload-result li:first-child {
+    @apply border-t-0;
+  }
+  .upload-result li svg {
+    @apply size-4 shrink-0;
+    color: var(--color-good-500);
+    stroke-width: 2.5;
+  }
+  .upload-result li span {
+    @apply min-w-0 flex-1 truncate;
+  }
+  .upload-result li small {
+    @apply shrink-0 text-xs text-slate-500;
+  }
+  .upload-result li.failed svg,
+  .upload-result li.failed small {
+    color: var(--color-bad-500);
+  }
+  html[data-theme='dark'] .upload-result h3 {
+    @apply text-white;
+  }
+  html[data-theme='dark'] .upload-result ul,
+  html[data-theme='dark'] .upload-result li {
+    @apply border-slate-700;
+  }
+  html[data-theme='dark'] .upload-result li svg {
+    color: #34d399;
+  }
+  html[data-theme='dark'] .upload-result li.failed svg,
+  html[data-theme='dark'] .upload-result li.failed small {
+    color: #fb7185;
+  }
+  @keyframes upload-result-pop {
+    from { opacity: 0; scale: .5; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .upload-result-badge { animation: none; }
+  }
+  /* Overall progress stays in view however long the file list is. */
+  #overallProgressArea {
+    @apply sticky -bottom-4 z-10 -mx-4 -mb-4 border-t border-slate-700/15 bg-white px-4 py-3;
+  }
+  html[data-theme='dark'] #overallProgressArea {
+    @apply border-slate-700 bg-slate-900;
+  }
   .is-uploading .upload-remove,
   .is-uploading .upload-clear {
     @apply hidden;

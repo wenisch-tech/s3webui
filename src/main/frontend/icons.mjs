@@ -32,6 +32,7 @@ import document_ from 'heroicons/24/outline/document.svg';
 import documentDuplicate from 'heroicons/24/outline/document-duplicate.svg';
 import documentText from 'heroicons/24/outline/document-text.svg';
 import ellipsisHorizontal from 'heroicons/24/outline/ellipsis-horizontal.svg';
+import exclamationTriangle from 'heroicons/24/outline/exclamation-triangle.svg';
 import eye from 'heroicons/24/outline/eye.svg';
 import folder from 'heroicons/24/outline/folder.svg';
 import folderArrowDown from 'heroicons/24/outline/folder-arrow-down.svg';
@@ -95,6 +96,7 @@ export const ICONS = {
   'document-duplicate': documentDuplicate,
   'document-text': documentText,
   'ellipsis-horizontal': ellipsisHorizontal,
+  'exclamation-triangle': exclamationTriangle,
   eye,
   folder,
   'folder-arrow-down': folderArrowDown,
