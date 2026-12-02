@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.14.0 - 2026-12-02
+
+## [1.14.0](https://github.com/wenisch-tech/s3webui/compare/v1.13.3...v1.14.0) (2026-12-02)
+
+
+### Features
+
+* [#80](https://github.com/wenisch-tech/s3webui/issues/80) added support for thumbnails and preview of images ([418f59e](https://github.com/wenisch-tech/s3webui/commit/418f59e903065dc4c360fac5bdcc4df9baef7029))
+* added card view ([5fcbf8a](https://github.com/wenisch-tech/s3webui/commit/5fcbf8a8c317a10b1208737eb9fcf90212f8bb41))
+
+
+### Bug Fixes
+
+* fixed versioning icon ([bda2eab](https://github.com/wenisch-tech/s3webui/commit/bda2eab35089fffa87c5cd549052067b781fed26))
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.14.0
+
+
 ## v1.13.3 - 2026-11-30
 
 ### [1.13.3](https://github.com/wenisch-tech/s3webui/compare/v1.13.2...v1.13.3) (2026-11-30)
