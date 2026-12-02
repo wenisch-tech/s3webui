@@ -349,6 +349,25 @@ else.
 | `readinessProbe.periodSeconds` | Probe period | `5` |
 | `readinessProbe.failureThreshold` | Failure threshold | `3` |
 
+## Trusted certificates
+
+To connect to S3, IAM or an OIDC provider that uses a private certificate authority, trust its
+certificate instead of switching verification off. The certificates are added to the public roots.
+
+```bash
+kubectl create secret generic s3webui-ca --from-file=ca.crt=./corp-root.pem
+helm upgrade --install s3webui <chart> --set trustedCertificates.existingSecret=s3webui-ca
+```
+
+| Value | Description | Default |
+|---|---|---|
+| `trustedCertificates.existingSecret` | Existing Secret whose keys are certificate files (`.crt`, `.pem`, `.cer`) | `""` |
+| `trustedCertificates.certificates` | Inline PEM by file name; the chart creates the Secret | `{}` |
+
+The files are mounted read-only at `/app/certs`. Put only certificates in the Secret, no private
+keys. Both values can be used together if their file names differ. Administrators see these
+certificates under **Settings → Options**, where they can also add further ones.
+
 ## Examples
 
 ### Example 1: MinIO with OIDC

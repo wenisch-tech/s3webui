@@ -131,7 +131,8 @@ class SecurityConfigInsecureTlsTest {
     @Test
     void insecureRestClientCompletesARealTokenExchange() {
         SecurityConfig securityConfig = new SecurityConfig(
-                new OidcProperties(), mock(UserService.class), new AuthenticationProperties());
+                new OidcProperties(), mock(UserService.class), new AuthenticationProperties(),
+                mock(tech.wenisch.s3webui.service.TrustedCertificateService.class));
         var tokenResponseClient = new RestClientAuthorizationCodeTokenResponseClient();
         tokenResponseClient.setRestClient(securityConfig.insecureRestClient());
 

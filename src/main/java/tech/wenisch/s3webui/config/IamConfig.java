@@ -11,6 +11,7 @@ import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.iam.IamClient;
 import tech.wenisch.s3webui.service.S3ConnectionSettingsService;
+import tech.wenisch.s3webui.service.TrustedCertificateService;
 import tech.wenisch.s3webui.service.iam.AwsIamProvider;
 import tech.wenisch.s3webui.service.iam.IamProvider;
 import tech.wenisch.s3webui.service.iam.RustFsAdminClient;
@@ -48,7 +49,8 @@ public class IamConfig {
 
     @Bean
     @RequestScope
-    public IamClient iamClient(S3ConnectionSettingsService settingsService) {
+    public IamClient iamClient(S3ConnectionSettingsService settingsService,
+                               TrustedCertificateService trustedCertificates) {
         var settings = settingsService.getEffectiveSettingsOrThrow();
         var credentials = AwsBasicCredentials.create(settings.accessKey(), settings.secretKey());
 
@@ -57,6 +59,8 @@ public class IamConfig {
                 .socketTimeout(SOCKET_TIMEOUT);
         if (settings.insecureSkipTlsVerify()) {
             httpClientBuilder.tlsTrustManagersProvider(IamConfig::insecureTrustManagers);
+        } else if (trustedCertificates.hasCustomCertificates()) {
+            httpClientBuilder.tlsTrustManagersProvider(trustedCertificates::trustManagers);
         }
 
         var builder = IamClient.builder()
@@ -83,11 +87,13 @@ public class IamConfig {
     @RequestScope
     public IamProvider iamProvider(IamClient iamClient,
                                    S3ConnectionSettingsService settingsService,
-                                   JsonMapper jsonMapper) {
+                                   JsonMapper jsonMapper,
+                                   TrustedCertificateService trustedCertificates) {
         var settings = settingsService.getEffectiveSettingsOrThrow();
         if (settings.endpointUrl() != null && !settings.endpointUrl().isBlank()) {
             try {
-                RustFsAdminClient rustFsClient = new RustFsAdminClient(settings, jsonMapper);
+                RustFsAdminClient rustFsClient = new RustFsAdminClient(settings, jsonMapper,
+                        trustedCertificates.hasCustomCertificates() ? trustedCertificates.sslContext() : null);
                 if (rustFsClient.isRustFs()) {
                     return new RustFsIamProvider(rustFsClient);
                 }

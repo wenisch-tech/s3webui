@@ -344,6 +344,24 @@
         },
         "tolerations": {
             "type": "array"
+        },
+        "trustedCertificates": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "certificates": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "patternProperties": {
+                        "^[-._a-zA-Z0-9]+\\.(crt|pem|cer)$": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "existingSecret": {
+                    "type": "string"
+                }
+            }
         }
     }
 }

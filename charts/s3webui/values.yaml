@@ -147,6 +147,19 @@ secrets: {}
   # OIDC_PROVIDERS_0_CLIENT_SECRET: "your-client-secret"
   # OIDC_PROVIDERS_1_CLIENT_SECRET: "your-other-client-secret"
 
+# CA certificates trusted in addition to the public ones, for S3, IAM, migrations and OIDC.
+# Use this instead of the INSECURE_SKIP_TLS_VERIFY switches. Files must end in .crt, .pem or .cer.
+trustedCertificates:
+  # Name of an existing Secret whose keys are certificate files, for example:
+  #   kubectl create secret generic s3webui-ca --from-file=ca.crt=./corp-root.pem
+  existingSecret: ""
+  # Or inline PEM; the chart creates the Secret. File names must differ from the existing Secret's.
+  certificates: {}
+  #   corp-root.crt: |
+  #     -----BEGIN CERTIFICATE-----
+  #     ...
+  #     -----END CERTIFICATE-----
+
 # A slow-starting instance (H2/Flyway/Hibernate init under the CPU limit below) fails liveness before
 # it ever finishes booting, restarting the pod in an endless loop. startupProbe gives it a generous,
 # dedicated budget - kubelet holds off running liveness/readiness at all until this one succeeds - so

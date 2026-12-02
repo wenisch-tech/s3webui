@@ -105,7 +105,8 @@ class RustFsIamProviderTest {
         S3ConnectionSettingsService settingsService = mock(S3ConnectionSettingsService.class);
         when(settingsService.getEffectiveSettingsOrThrow()).thenReturn(settings());
 
-        IamProvider selected = new IamConfig().iamProvider(mock(IamClient.class), settingsService, json);
+        IamProvider selected = new IamConfig().iamProvider(mock(IamClient.class), settingsService, json,
+                mock(tech.wenisch.s3webui.service.TrustedCertificateService.class));
 
         assertTrue(selected instanceof RustFsIamProvider);
     }
@@ -118,7 +119,8 @@ class RustFsIamProviderTest {
         S3ConnectionSettingsService settingsService = mock(S3ConnectionSettingsService.class);
         when(settingsService.getEffectiveSettingsOrThrow()).thenReturn(settings());
 
-        IamProvider selected = new IamConfig().iamProvider(mock(IamClient.class), settingsService, json);
+        IamProvider selected = new IamConfig().iamProvider(mock(IamClient.class), settingsService, json,
+                mock(tech.wenisch.s3webui.service.TrustedCertificateService.class));
 
         assertTrue(selected instanceof AwsIamProvider);
     }

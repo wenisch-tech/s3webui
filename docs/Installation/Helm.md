@@ -67,6 +67,21 @@ env:
 
 The keys in an existing Secret must exactly match environment-variable names, such as `ADMIN_PASSWORD`, `S3_SECRET_KEY`, `APP_ENCRYPTION_KEY`, or `OIDC_PROVIDERS_0_CLIENT_SECRET`. Multiple `existingSecrets` are imported in list order. If a key is also set in chart-managed `secrets`, the chart-managed value wins.
 
+## Trusted certificates
+
+If your storage or sign-in server uses a private certificate authority, trust that certificate instead of switching TLS verification off. Create a Secret from the CA certificate and name it in the values:
+
+```bash
+kubectl create secret generic s3webui-ca --from-file=ca.crt=./corp-root.pem
+```
+
+```yaml
+trustedCertificates:
+  existingSecret: s3webui-ca
+```
+
+Every key ending in `.crt`, `.pem` or `.cer` is read, and a file may hold several certificates. You can also give the PEM text directly under `trustedCertificates.certificates`, keyed by file name. The certificates are added to the public roots and apply to S3, IAM, migrations and OIDC. Administrators see them under **Settings → Options**; see [Trusted certificates](../Administration/Runtime-Options.md#trusted-certificates).
+
 ## Ingress and TLS
 
 Enable ingress and set the public hostname. TLS termination is recommended, especially for OIDC.

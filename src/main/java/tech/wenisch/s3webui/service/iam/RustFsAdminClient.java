@@ -46,11 +46,17 @@ public class RustFsAdminClient {
     private final HttpClient httpClient;
 
     public RustFsAdminClient(S3ConnectionSettingsService.EffectiveS3Settings settings, JsonMapper jsonMapper) {
+        this(settings, jsonMapper, null);
+    }
+
+    /** @param trust the context holding additionally trusted certificates, or {@code null} for the JVM's */
+    public RustFsAdminClient(S3ConnectionSettingsService.EffectiveS3Settings settings, JsonMapper jsonMapper,
+                             SSLContext trust) {
         this.endpoint = URI.create(stripTrailingSlash(settings.endpointUrl()));
         this.region = settings.region();
         this.credentials = AwsBasicCredentials.create(settings.accessKey(), settings.secretKey());
         this.jsonMapper = jsonMapper;
-        this.httpClient = createHttpClient(settings.insecureSkipTlsVerify());
+        this.httpClient = createHttpClient(settings.insecureSkipTlsVerify(), trust);
     }
 
     /**
@@ -242,11 +248,14 @@ public class RustFsAdminClient {
         values.forEach(value -> request.header(name, value));
     }
 
-    private static HttpClient createHttpClient(boolean insecure) {
+    private static HttpClient createHttpClient(boolean insecure, SSLContext trust) {
         HttpClient.Builder builder = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(3))
                 .followRedirects(HttpClient.Redirect.NEVER);
         if (!insecure) {
+            if (trust != null) {
+                builder.sslContext(trust);
+            }
             return builder.build();
         }
         try {

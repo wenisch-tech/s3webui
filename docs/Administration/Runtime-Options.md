@@ -16,3 +16,16 @@ Open **Settings → Options**. The settings are:
   - **Read without List:** a bucket the key may read objects from but not list (`s3:GetObject` without `s3:ListBucket`) is hidden too, because it can't be browsed.
   - **Not a replacement for `s3:ListAllMyBuckets`:** the option only hides buckets; the key still needs that permission to list buckets at all. Backends that already filter `ListBuckets` by policy (MinIO, some RustFS versions) are unaffected.
   - **IAM picker:** the IAM **Bucket access** picker always shows every bucket, so administrators can grant access to buckets their own key can't browse.
+
+## Trusted certificates
+
+**Settings → Options → Trusted certificates** lists the certificate authorities trusted in addition to the public ones. Use it when a storage or sign-in server has a private or self-signed certificate; unlike **Skip TLS certificate verification**, hostname and expiry checks stay on.
+
+- **Add certificate** takes a PEM or DER file, or pasted PEM text, up to 100 KB. A bundle becomes one entry per certificate. Private keys, expired certificates and duplicates are refused.
+- **Remove** is available for certificates added here. Those marked **Deployment** come from `TRUSTED_CA_CERTS_PATH` ([Helm](../Installation/Helm.md#trusted-certificates), [configuration](../Installation/Configuration.md)) and are changed there.
+- Certificates apply to every S3 key, IAM, migrations and OIDC. Changes take effect for new connections without a restart; other replicas and changed files follow within a minute. An open OIDC connection may keep the old trust until it reconnects.
+- If OIDC discovery fails at startup because of a private CA, supply that CA through the deployment: the application cannot start to let you add it here.
+- Additions and removals are recorded in [History](../Usage/Audit-History.md).
+
+With `DISABLE_AUTHENTICATION=true` every visitor is an administrator and can change this list.
+

@@ -37,6 +37,7 @@ import org.springframework.security.web.authentication.LoginUrlAuthenticationEnt
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.client.RestClient;
+import tech.wenisch.s3webui.service.TrustedCertificateService;
 import tech.wenisch.s3webui.service.UserService;
 
 import javax.net.ssl.HostnameVerifier;
@@ -64,11 +65,15 @@ public class SecurityConfig {
     private final UserService userService;
     private final AuthenticationProperties authenticationProperties;
 
+    private final TrustedCertificateService trustedCertificates;
+
     public SecurityConfig(OidcProperties oidcProperties, UserService userService,
-                          AuthenticationProperties authenticationProperties) {
+                          AuthenticationProperties authenticationProperties,
+                          TrustedCertificateService trustedCertificates) {
         this.oidcProperties = oidcProperties;
         this.userService = userService;
         this.authenticationProperties = authenticationProperties;
+        this.trustedCertificates = trustedCertificates;
     }
 
     @Bean
@@ -148,9 +153,10 @@ public class SecurityConfig {
                         })
                         .userInfoEndpoint(ui -> ui.userAuthoritiesMapper(oidcAuthoritiesMapper()));
 
-                if (oidcProperties.isInsecureSkipTlsVerify()) {
-                    oauth2.tokenEndpoint(token -> token.accessTokenResponseClient(insecureTokenResponseClient()));
-                }
+                var tokenClient = oidcProperties.isInsecureSkipTlsVerify()
+                        ? insecureTokenResponseClient()
+                        : trustedTokenResponseClient();
+                oauth2.tokenEndpoint(token -> token.accessTokenResponseClient(tokenClient));
             });
         }
 
@@ -179,6 +185,9 @@ public class SecurityConfig {
     public ClientRegistrationRepository clientRegistrationRepository() {
         if (oidcProperties.isInsecureSkipTlsVerify()) {
             enableInsecureTlsForOidc();
+        } else {
+            // Discovery, JWKS and user info use the JVM defaults.
+            trustedCertificates.installAsJvmDefault();
         }
 
         List<OidcProperties.ResolvedProvider> providers = oidcProperties.getResolvedProviders();
@@ -268,25 +277,43 @@ public class SecurityConfig {
      */
     RestClient insecureRestClient() {
         try {
-            var tlsStrategy = new DefaultClientTlsStrategy(
-                    insecureSslContext(), HostnameVerificationPolicy.CLIENT, NoopHostnameVerifier.INSTANCE);
-            var connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
-                    .setTlsSocketStrategy(tlsStrategy)
-                    .build();
-            var httpClient = HttpClients.custom().setConnectionManager(connectionManager).build();
-            var requestFactory = new HttpComponentsClientHttpRequestFactory(httpClient);
-
-            return RestClient.builder()
-                    .requestFactory(requestFactory)
-                    .configureMessageConverters(converters -> {
-                        converters.addCustomConverter(new FormHttpMessageConverter());
-                        converters.addCustomConverter(new OAuth2AccessTokenResponseHttpMessageConverter());
-                    })
-                    .defaultStatusHandler(new OAuth2ErrorResponseErrorHandler())
-                    .build();
+            return tokenRestClient(new DefaultClientTlsStrategy(
+                    insecureSslContext(), HostnameVerificationPolicy.CLIENT, NoopHostnameVerifier.INSTANCE));
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("Failed to build an insecure OIDC token response client", e);
         }
+    }
+
+    private OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> trustedTokenResponseClient() {
+        var tokenResponseClient = new RestClientAuthorizationCodeTokenResponseClient();
+        tokenResponseClient.setRestClient(trustedRestClient());
+        return tokenResponseClient;
+    }
+
+    /** The token exchange client with the additionally trusted certificates and hostname checks on. */
+    RestClient trustedRestClient() {
+        return tokenRestClient(new DefaultClientTlsStrategy(trustedCertificates.sslContext()));
+    }
+
+    /**
+     * HttpClient5 keeps its own TLS settings, so each token client is built with an explicit strategy.
+     * The converters and error handler repeat what {@link RestClientAuthorizationCodeTokenResponseClient}
+     * configures itself, because {@code setRestClient} replaces that default outright.
+     */
+    private static RestClient tokenRestClient(DefaultClientTlsStrategy tlsStrategy) {
+        var connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
+                .setTlsSocketStrategy(tlsStrategy)
+                .build();
+        var httpClient = HttpClients.custom().useSystemProperties().setConnectionManager(connectionManager).build();
+
+        return RestClient.builder()
+                .requestFactory(new HttpComponentsClientHttpRequestFactory(httpClient))
+                .configureMessageConverters(converters -> {
+                    converters.addCustomConverter(new FormHttpMessageConverter());
+                    converters.addCustomConverter(new OAuth2AccessTokenResponseHttpMessageConverter());
+                })
+                .defaultStatusHandler(new OAuth2ErrorResponseErrorHandler())
+                .build();
     }
 
     private SSLContext insecureSslContext() throws GeneralSecurityException {

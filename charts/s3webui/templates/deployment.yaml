@@ -4,6 +4,8 @@ metadata:
   name: {{ include "s3webui.fullname" . }}
   labels:
     {{- include "s3webui.labels" . | nindent 4 }}
+{{- $trusted := .Values.trustedCertificates }}
+{{- $hasTrusted := or $trusted.existingSecret $trusted.certificates }}
 spec:
   replicas: {{ .Values.replicaCount }}
   {{- with .Values.strategy }}
@@ -17,6 +19,9 @@ spec:
     metadata:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- if $trusted.certificates }}
+        checksum/trusted-certificates: {{ include (print $.Template.BasePath "/trusted-certificates-secret.yaml") . | sha256sum }}
+        {{- end }}
       labels:
         {{- include "s3webui.selectorLabels" . | nindent 8 }}
     spec:
@@ -50,10 +55,17 @@ spec:
           {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.persistence.enabled }}
+          {{- if or .Values.persistence.enabled $hasTrusted }}
           volumeMounts:
+            {{- if .Values.persistence.enabled }}
             - name: data
               mountPath: {{ .Values.persistence.mountPath }}
+            {{- end }}
+            {{- if $hasTrusted }}
+            - name: trusted-certificates
+              mountPath: /app/certs
+              readOnly: true
+            {{- end }}
           {{- end }}
           envFrom:
             - configMapRef:
@@ -63,6 +75,10 @@ spec:
                 name: {{ . | quote }}
             {{- end }}
           env:
+            {{- if $hasTrusted }}
+            - name: TRUSTED_CA_CERTS_PATH
+              value: /app/certs
+            {{- end }}
             {{- range $key, $value := .Values.secrets }}
             - name: {{ $key }}
               valueFrom:
@@ -70,11 +86,26 @@ spec:
                   name: {{ include "s3webui.fullname" $ }}
                   key: {{ $key }}
             {{- end }}
-      {{- if .Values.persistence.enabled }}
+      {{- if or .Values.persistence.enabled $hasTrusted }}
       volumes:
+        {{- if .Values.persistence.enabled }}
         - name: data
           persistentVolumeClaim:
             claimName: {{ .Values.persistence.existingClaim | default (printf "%s-data" (include "s3webui.fullname" .)) }}
+        {{- end }}
+        {{- if $hasTrusted }}
+        - name: trusted-certificates
+          projected:
+            sources:
+              {{- with $trusted.existingSecret }}
+              - secret:
+                  name: {{ . | quote }}
+              {{- end }}
+              {{- if $trusted.certificates }}
+              - secret:
+                  name: {{ include "s3webui.fullname" . }}-trusted-ca
+              {{- end }}
+        {{- end }}
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

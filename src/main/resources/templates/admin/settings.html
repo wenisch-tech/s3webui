@@ -211,6 +211,40 @@
               with the preview button when this is off. Enabled by default.
             </p>
           </div>
+          <section class="mt-5 border-t border-line pt-5" aria-labelledby="certificatesTitle">
+            <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0 flex-[1_1_20rem]">
+                <h2 id="certificatesTitle" class="text-base font-semibold">Trusted certificates</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                  Certificate authorities trusted in addition to the public ones, for every HTTPS
+                  connection: S3, IAM, migrations and single sign-on. Hostname and expiry checks stay
+                  on.
+                </p>
+              </div>
+              <button type="button" class="btn-secondary" onclick="openCertificateModal()">
+                <i data-icon="plus"></i>
+                Add certificate
+              </button>
+            </div>
+            <div id="certificateProblems" class="alert alert-error mb-3 hidden" role="alert"></div>
+            <div class="table-wrap">
+              <table class="data-table stack-table">
+                <thead>
+                  <tr>
+                    <th>Certificate</th>
+                    <th>Expires</th>
+                    <th>Source</th>
+                    <th><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="certificateTableBody">
+                  <tr>
+                    <td colspan="4" class="py-6 text-center text-slate-500">Loading certificates...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
 
         <!-- ── About ───────────────────────────────────────────── -->
@@ -472,6 +506,64 @@
       </div>
     </div>
 
+    <!-- ── Certificate modal ──────────────────────────────────────────────── -->
+    <div
+      class="modal-backdrop hidden"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      id="certificateModal"
+      tabindex="-1"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">
+            <i data-icon="shield-check"></i>
+            Add certificate
+          </h2>
+          <button
+            type="button"
+            class="btn-icon"
+            onclick="closeDialog('certificateModal')"
+            aria-label="Close"
+          >
+            <i data-icon="x-mark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="certificateError" class="alert alert-error hidden" role="alert"></div>
+          <div class="mb-3">
+            <label for="certificateName" class="field-label">Name (optional)</label>
+            <input type="text" class="input" id="certificateName" maxlength="200" autocomplete="off" />
+            <div class="field-help">Defaults to the common name in the certificate.</div>
+          </div>
+          <div class="mb-3">
+            <label for="certificateFile" class="field-label">Certificate file</label>
+            <input type="file" class="input" id="certificateFile" accept=".pem,.crt,.cer,.der" />
+          </div>
+          <div>
+            <label for="certificatePem" class="field-label">Or paste PEM text</label>
+            <textarea
+              class="input font-mono text-xs"
+              id="certificatePem"
+              rows="6"
+              spellcheck="false"
+              placeholder="-----BEGIN CERTIFICATE-----"
+            ></textarea>
+            <div class="field-help">
+              Only add certificates from a source you trust. Do not include private keys.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeDialog('certificateModal')">
+            Cancel
+          </button>
+          <button type="button" class="btn-primary" onclick="saveCertificate()">Add</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ── New user modal ─────────────────────────────────────────────────── -->
     <div
       th:if="${!authenticationDisabled}"
@@ -572,6 +664,7 @@
         loadCredentials();
         if (userManagementEnabled) loadUsers();
         loadGeneralSettings();
+        loadCertificates();
       });
 
       // ── S3 keys ──────────────────────────────────────────────────────────
@@ -976,6 +1069,135 @@
             : await getResponseErrorMessage(response, 'Failed to save the settings'),
           response.ok ? 'success' : 'danger',
         );
+      }
+
+      // ── Trusted certificates ─────────────────────────────────────────────
+
+      let _certificates = [];
+
+      async function loadCertificates() {
+        const response = await apiFetch('/api/admin/certificates');
+        if (!response.ok) {
+          showToast(await getResponseErrorMessage(response, 'Failed to load certificates'), 'danger');
+          return;
+        }
+        const listing = await response.json();
+        _certificates = listing.certificates;
+        const problems = document.getElementById('certificateProblems');
+        problems.textContent = listing.problems.join(' ');
+        problems.classList.toggle('hidden', !listing.problems.length);
+        renderCertificates();
+      }
+
+      function renderCertificates() {
+        const body = document.getElementById('certificateTableBody');
+        if (!_certificates.length) {
+          body.innerHTML =
+            '<tr><td colspan="4" class="py-6 text-center text-slate-500">' +
+            'No extra certificates. Add one if a storage or sign-in server uses a private CA.</td></tr>';
+          return;
+        }
+        body.innerHTML = _certificates
+          .map((certificate, index) => {
+            const flag = certificate.expired
+              ? ' <span class="badge-bad">Expired</span>'
+              : certificate.expiresSoon
+                ? ' <span class="badge-warn">Expires soon</span>'
+                : '';
+            const added = certificate.source === 'ADDED';
+            const name = escapeHtml(certificate.name);
+            return `<tr>
+                <td data-label="Certificate"><div class="min-w-0">
+                  <span class="block font-medium break-words">${name}</span>
+                  <span class="block text-xs break-words text-slate-500">${escapeHtml(certificate.subject)}</span>
+                  ${
+                    certificate.issuer === certificate.subject
+                      ? ''
+                      : `<span class="block text-xs break-words text-slate-500">Issued by ${escapeHtml(certificate.issuer)}</span>`
+                  }
+                  <span class="mt-1 block font-mono text-xs break-all text-slate-500" title="SHA-256 fingerprint">${escapeHtml(certificate.fingerprint)}</span>
+                </div></td>
+                <td data-label="Expires" class="whitespace-nowrap" title="${escapeHtml(describeDateTime(certificate.notAfter))}">${escapeHtml(formatDate(certificate.notAfter))}${flag}</td>
+                <td data-label="Source"><span class="badge">${added ? 'Added here' : 'Deployment'}</span></td>
+                <td class="text-right">${
+                  added
+                    ? `<button type="button" class="btn-icon text-bad-500" title="Remove certificate" aria-label="Remove ${name}" onclick="removeCertificate(${index})"><i data-icon="trash"></i></button>`
+                    : ''
+                }</td>
+              </tr>`;
+          })
+          .join('');
+        refreshIcons();
+      }
+
+      function openCertificateModal() {
+        ['certificateName', 'certificateFile', 'certificatePem'].forEach((id) => {
+          document.getElementById(id).value = '';
+        });
+        hideError('certificateError');
+        openDialog('certificateModal');
+      }
+
+      async function saveCertificate() {
+        hideError('certificateError');
+        const file = document.getElementById('certificateFile').files[0];
+        const pem = document.getElementById('certificatePem').value.trim();
+        if (!file && !pem) {
+          showError('certificateError', 'Choose a certificate file or paste a certificate.');
+          return;
+        }
+        if (file && file.size > 100 * 1024) {
+          showError('certificateError', 'The certificate file is larger than 100 KB.');
+          return;
+        }
+        const request = { name: document.getElementById('certificateName').value.trim() };
+        if (file) {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          request.data = btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
+        } else {
+          request.pem = pem;
+        }
+        const response = await apiFetch('/api/admin/certificates', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(request),
+        });
+        if (!response.ok) {
+          showError(
+            'certificateError',
+            await getResponseErrorMessage(response, 'Failed to add the certificate'),
+          );
+          return;
+        }
+        const { added } = await response.json();
+        closeDialog('certificateModal');
+        showToast(
+          added.length === 1 ? 'Certificate added' : `${added.length} certificates added`,
+          'success',
+        );
+        loadCertificates();
+      }
+
+      async function removeCertificate(index) {
+        const certificate = _certificates[index];
+        const confirmed = await confirmAction({
+          title: 'Remove certificate',
+          message: `Stop trusting "${certificate.name}"? Connections that rely on it will fail.`,
+          action: 'Remove certificate',
+        });
+        if (!confirmed) return;
+        const response = await apiFetch(`/api/admin/certificates/${certificate.id}`, {
+          method: 'DELETE',
+        });
+        if (!response.ok) {
+          showToast(
+            await getResponseErrorMessage(response, 'Failed to remove the certificate'),
+            'danger',
+          );
+          return;
+        }
+        showToast('Certificate removed', 'success');
+        loadCertificates();
       }
 
       // ── Helpers ──────────────────────────────────────────────────────────
