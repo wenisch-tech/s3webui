@@ -1,0 +1,34 @@
+{{- if .Values.metrics.serviceMonitor.enabled }}
+{{- if not .Values.metrics.enabled }}
+{{- fail "metrics.serviceMonitor.enabled needs metrics.enabled=true" }}
+{{- end }}
+{{- $monitor := .Values.metrics.serviceMonitor }}
+{{- $tokenSecret := $monitor.tokenSecret.name }}
+{{- if and (not $tokenSecret) (hasKey (.Values.secrets | default dict) "METRICS_TOKEN") }}
+{{- $tokenSecret = include "s3webui.fullname" . }}
+{{- end }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "s3webui.fullname" . }}
+  labels:
+    {{- include "s3webui.labels" . | nindent 4 }}
+    {{- with $monitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "s3webui.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: {{ $monitor.interval }}
+      scrapeTimeout: {{ $monitor.scrapeTimeout }}
+      {{- if $tokenSecret }}
+      authorization:
+        credentials:
+          name: {{ $tokenSecret | quote }}
+          key: {{ $monitor.tokenSecret.key }}
+      {{- end }}
+{{- end }}

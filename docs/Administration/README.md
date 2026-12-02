@@ -8,6 +8,7 @@ Use this section to control who can sign in, which storage connections they can 
 | [Share storage connections with S3 keys](S3-Key-Management.md) | add, grant and revoke connections, handle own credentials, reveal, and encryption recovery |
 | [Manage local user accounts](Local-Users.md) | create administrators and users, and reset passwords |
 | [Runtime options](Runtime-Options.md) | allow own credentials, key reveal and hide buckets that can't be browsed, trusted certificates |
+| [Monitoring](Monitoring.md) | Prometheus metrics, storage usage per bucket and a Grafana dashboard |
 | [Choose a sign-in method](Authentication.md) | decide between local accounts, OIDC single sign-on and no sign-in |
 | [How OIDC sign-in works](OIDC-Concepts.md) | understand issuer, client ID, secret and redirect URI |
 | [Set up OIDC single sign-on](OIDC-Setup.md) | connect Keycloak, Entra ID, Okta or another provider |

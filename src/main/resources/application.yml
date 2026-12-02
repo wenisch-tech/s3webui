@@ -31,16 +31,29 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       show-details: never
+  metrics:
+    distribution:
+      # a few latency boundaries, enough for percentiles without a series per percentile and URL
+      slo:
+        "[http.server.requests]": 100ms,300ms,1s,3s,10s
 
 app:
   data-dir: ${APP_DATA_DIR:./data}
   encryption-key: ${APP_ENCRYPTION_KEY:}
   # save keys users type in as stored S3 keys (the desktop edition turns this on)
   auto-store-keys: ${AUTOSTOREKEYS:false}
+  # Prometheus metrics at /actuator/prometheus; off unless enabled
+  metrics:
+    enabled: ${METRICS_ENABLED:false}
+    # when set, scrapers must send "Authorization: Bearer <token>"
+    token: ${METRICS_TOKEN:}
+    # list buckets with the stored and environment keys to measure storage usage
+    bucket-usage: ${METRICS_BUCKET_USAGE:true}
+    scan-interval-minutes: ${METRICS_SCAN_INTERVAL_MINUTES:60}
   tls:
     # file or folder of CA certificates (.crt, .pem, .cer) trusted in addition to the Java defaults
     trusted-certificates-path: ${TRUSTED_CA_CERTS_PATH:}

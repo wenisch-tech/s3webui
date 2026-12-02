@@ -147,6 +147,26 @@ secrets: {}
   # OIDC_PROVIDERS_0_CLIENT_SECRET: "your-client-secret"
   # OIDC_PROVIDERS_1_CLIENT_SECRET: "your-other-client-secret"
 
+# Prometheus metrics at /actuator/prometheus, including storage usage per bucket.
+# Set secrets.METRICS_TOKEN (or provide it through existingSecrets) to require a bearer token:
+# without one, anyone who can reach the application, including through the ingress, can read them.
+metrics:
+  enabled: false
+  # List buckets with the stored and environment S3 keys to measure usage. Listing costs requests.
+  bucketUsage: true
+  scanIntervalMinutes: 60
+  serviceMonitor:
+    # Needs the Prometheus Operator
+    enabled: false
+    interval: 30s
+    scrapeTimeout: 10s
+    # e.g. the label your Prometheus selects ServiceMonitors by
+    labels: {}
+    # Secret holding the token. Defaults to the chart's Secret when secrets.METRICS_TOKEN is set.
+    tokenSecret:
+      name: ""
+      key: METRICS_TOKEN
+
 # CA certificates trusted in addition to the public ones, for S3, IAM, migrations and OIDC.
 # Use this instead of the INSECURE_SKIP_TLS_VERIFY switches. Files must end in .crt, .pem or .cer.
 trustedCertificates:

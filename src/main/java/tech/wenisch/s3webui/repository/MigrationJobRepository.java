@@ -18,6 +18,8 @@ public interface MigrationJobRepository extends JpaRepository<MigrationJob, Stri
 
     List<MigrationJob> findByStatusIn(Collection<MigrationStatus> statuses);
 
+    long countByStatus(MigrationStatus status);
+
     @Transactional
     long deleteByFinishedAtBefore(Instant cutoff);
 }

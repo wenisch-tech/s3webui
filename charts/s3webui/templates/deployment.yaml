@@ -75,6 +75,14 @@ spec:
                 name: {{ . | quote }}
             {{- end }}
           env:
+            {{- if .Values.metrics.enabled }}
+            - name: METRICS_ENABLED
+              value: "true"
+            - name: METRICS_BUCKET_USAGE
+              value: {{ .Values.metrics.bucketUsage | quote }}
+            - name: METRICS_SCAN_INTERVAL_MINUTES
+              value: {{ .Values.metrics.scanIntervalMinutes | quote }}
+            {{- end }}
             {{- if $hasTrusted }}
             - name: TRUSTED_CA_CERTS_PATH
               value: /app/certs

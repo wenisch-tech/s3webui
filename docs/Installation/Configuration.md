@@ -52,6 +52,7 @@ docker run -d -p 8080:8080 \
 | `AUTOSTOREKEYS` | Saves S3 keys that a user types in as stored keys, so they appear in the key picker next time. Needs **Users may use their own credentials** to be on. The desktop edition turns it on | `false` |
 | `THUMBNAIL_MAX_SIZE_MB` | Largest image that gets a thumbnail and hover preview in the object listing. Switch thumbnails off under **Settings → Options** | `5` |
 | `TRUSTED_CA_CERTS_PATH` | File or folder of CA certificates (`.crt`, `.pem`, `.cer`) trusted in addition to the public ones. With Docker, mount it, for example `-v ./certs:/app/certs:ro -e TRUSTED_CA_CERTS_PATH=/app/certs` | empty |
+| `METRICS_ENABLED` | Publish Prometheus metrics, including storage usage per bucket. See [Monitoring](../Administration/Monitoring.md) for the other `METRICS_*` variables | `false` |
 
 ## Migration settings
 

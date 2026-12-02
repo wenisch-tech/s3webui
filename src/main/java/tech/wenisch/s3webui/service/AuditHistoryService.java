@@ -1,5 +1,6 @@
 package tech.wenisch.s3webui.service;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -31,6 +32,7 @@ public class AuditHistoryService {
 
     private final AuditLogEntryRepository auditLogEntryRepository;
     private final S3ConnectionSettingsService s3ConnectionSettingsService;
+    private final MeterRegistry meterRegistry;
 
     @Transactional
     public void record(String user, String action, String resourceType, String bucket, String key, String details) {
@@ -45,6 +47,7 @@ public class AuditHistoryService {
                 .details(details)
                 .build());
 
+        count(action, resourceType, details);
         trimHistory();
     }
 
@@ -66,6 +69,7 @@ public class AuditHistoryService {
                 .details(details)
                 .build());
 
+        count(action, resourceType, details);
         trimHistory();
     }
 
@@ -80,6 +84,14 @@ public class AuditHistoryService {
                 : auditLogEntryRepository.findByUserEmailIgnoreCaseOrderByIdDesc(currentActor(authentication), page);
 
         return entries.stream().map(AuditHistoryService::toEvent).toList();
+    }
+
+    /** The audited actions double as the usage counters; names of users and objects stay out of them. */
+    private void count(String action, String resourceType, String details) {
+        meterRegistry.counter("s3webui.actions",
+                "action", String.valueOf(action),
+                "resource", String.valueOf(resourceType),
+                "outcome", details != null && details.startsWith("Failed") ? "failure" : "success").increment();
     }
 
     private void trimHistory() {

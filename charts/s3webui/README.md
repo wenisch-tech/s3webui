@@ -349,6 +349,30 @@ else.
 | `readinessProbe.periodSeconds` | Probe period | `5` |
 | `readinessProbe.failureThreshold` | Failure threshold | `3` |
 
+## Metrics
+
+```yaml
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true          # needs the Prometheus Operator
+    labels:
+      release: prometheus  # whatever your Prometheus selects
+secrets:
+  METRICS_TOKEN: "a-long-random-string"
+```
+
+| Value | Description | Default |
+|---|---|---|
+| `metrics.enabled` | Serve Prometheus metrics at `/actuator/prometheus` | `false` |
+| `metrics.bucketUsage` | List buckets in the background to measure storage usage | `true` |
+| `metrics.scanIntervalMinutes` | Minutes between storage scans | `60` |
+| `metrics.serviceMonitor.enabled` | Create a `ServiceMonitor` | `false` |
+| `metrics.serviceMonitor.tokenSecret.name` | Secret with the token, if it is not in `secrets.METRICS_TOKEN` | `""` |
+
+The metric list and a Grafana dashboard are described in the
+[monitoring guide](https://s3webui.wenisch.tech/Administration/Monitoring).
+
 ## Trusted certificates
 
 To connect to S3, IAM or an OIDC provider that uses a private certificate authority, trust its

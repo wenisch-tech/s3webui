@@ -27,6 +27,7 @@ const sidebars = {
         'Administration/S3-Key-Management',
         'Administration/Local-Users',
         'Administration/Runtime-Options',
+        'Administration/Monitoring',
         {
           type: 'category', label: 'Sign-in and OIDC', collapsed: true,
           link: { type: 'doc', id: 'Administration/Authentication' },

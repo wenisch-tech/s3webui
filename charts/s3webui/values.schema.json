@@ -345,6 +345,49 @@
         "tolerations": {
             "type": "array"
         },
+        "metrics": {
+            "type": "object",
+            "properties": {
+                "bucketUsage": {
+                    "type": "boolean"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "scanIntervalMinutes": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "serviceMonitor": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean"
+                        },
+                        "interval": {
+                            "type": "string"
+                        },
+                        "labels": {
+                            "type": "object"
+                        },
+                        "scrapeTimeout": {
+                            "type": "string"
+                        },
+                        "tokenSecret": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "trustedCertificates": {
             "type": "object",
             "additionalProperties": false,
