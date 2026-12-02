@@ -16,7 +16,7 @@
   --color-slate-850: #132c39;
   --color-slate-800: #193847;
   --color-slate-700: #315263;
-  --color-slate-500: #58727f;
+  --color-slate-500: #4f6874;
   --color-slate-300: #b8cbd3;
   --color-slate-100: #e8f1f4;
   --color-brand-700: #066f87;
@@ -189,6 +189,8 @@
   }
   .btn-danger {
     @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-bad-500/25 bg-bad-500/10 px-3 py-2 text-sm font-semibold text-bad-500 transition hover:bg-bad-500/20 disabled:cursor-not-allowed disabled:opacity-50;
+    /* Darkened so the label keeps 4.5:1 on its own tint. */
+    color: color-mix(in srgb, var(--color-bad-500) 90%, black);
   }
   .btn svg,
   .btn-primary svg,
@@ -678,8 +680,210 @@
   .card-view td:last-child > div {
     @apply flex-wrap;
   }
+  /* Dialog, table and phone refinements. */
+  /* One override of the muted grey covers every component that uses it. */
+  html[data-theme='dark'] {
+    --color-slate-500: #92a9b4;
+  }
+  html[data-theme='dark'] .btn-danger,
+  html[data-theme='dark'] .btn-icon.text-bad-500 {
+    color: #ff9ca7;
+  }
+  .obj-check,
+  #selectAll {
+    @apply size-6 shrink-0 cursor-pointer accent-brand-600;
+  }
+  .breadcrumb a,
+  .footer-link,
+  .object-subfolder-toggle {
+    @apply inline-flex min-h-6 items-center;
+  }
+  .object-subfolder-toggle {
+    @apply gap-2;
+  }
+  .bucket-tools {
+    display: contents;
+  }
+  .bucket-tools-toggle.btn-secondary {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    .bucket-tools-toggle.btn-secondary {
+      display: inline-flex;
+    }
+    .bucket-tools {
+      @apply hidden w-full flex-col gap-2;
+    }
+    .bucket-tools.is-open {
+      @apply flex;
+    }
+
+    /* Rows become blocks, so nothing waits off-screen to the right. */
+    .data-table.stack-table,
+    .data-table.object-table:not(.card-view) {
+      @apply block min-w-0;
+    }
+    .stack-table tbody,
+    .object-table:not(.card-view) thead,
+    .object-table:not(.card-view) tbody {
+      @apply block;
+    }
+    .stack-table thead {
+      @apply sr-only;
+    }
+    .stack-table tr {
+      @apply block border-t py-2;
+    }
+    .stack-table.data-table td {
+      @apply flex items-baseline gap-3 border-0 px-4 py-1 text-left whitespace-normal;
+      overflow-wrap: anywhere;
+    }
+    .stack-table td[data-label]:not([data-label=''])::before {
+      content: attr(data-label);
+      @apply w-24 shrink-0 font-sans text-xs font-medium text-slate-500;
+    }
+    .stack-table td[colspan] {
+      @apply block text-center;
+    }
+
+    .object-table:not(.card-view) thead tr {
+      @apply flex flex-wrap items-center;
+    }
+    .object-table:not(.card-view) th {
+      @apply px-3 py-2;
+    }
+    .object-table:not(.card-view) th:last-child {
+      @apply hidden;
+    }
+    .object-table:not(.card-view) tbody tr {
+      @apply grid items-center gap-x-3 border-t px-3 py-3;
+      grid-template-columns: auto auto minmax(0, 1fr);
+      grid-template-areas: 'check name name' '. size modified' '. actions actions';
+    }
+    .data-table.object-table:not(.card-view) td {
+      @apply min-w-0 border-0 p-0;
+    }
+    .object-table:not(.card-view) td:nth-child(1) { grid-area: check; }
+    .object-table:not(.card-view) td:nth-child(2) { grid-area: name; }
+    .object-table:not(.card-view) td:nth-child(3) { grid-area: size; @apply text-xs; }
+    .object-table:not(.card-view) td:nth-child(4) { grid-area: modified; @apply text-xs; }
+    .object-table:not(.card-view) td:nth-child(5) { grid-area: actions; @apply pt-2; }
+    .object-table:not(.card-view) td:last-child > div {
+      @apply flex-wrap gap-2;
+    }
+    .object-table:not(.card-view) #objectTableBody:has(.image-thumb) td:nth-child(2) > * > svg:first-child {
+      @apply mx-3;
+    }
+    .object-table:not(.card-view) .image-thumb {
+      @apply size-12;
+    }
+
+    .card-view tbody {
+      @apply gap-3 p-3;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .card-view td:nth-child(2) > * > svg:first-child {
+      @apply p-8;
+    }
+    .data-table.card-view td:last-child {
+      @apply px-2;
+    }
+    .card-view td:last-child > div {
+      @apply gap-1;
+    }
+  }
   .image-preview-full {
     @apply mx-auto block max-h-[calc(100dvh-13rem)] max-w-full object-contain;
+  }
+  /* A request in flight: the label stays, a spinner takes the icon's place. */
+  [aria-busy='true'] {
+    cursor: progress;
+  }
+  button[aria-busy='true'] svg,
+  a[aria-busy='true'] svg {
+    display: none;
+  }
+  button[aria-busy='true']::before,
+  a[aria-busy='true']::before {
+    content: '';
+    @apply size-4 shrink-0 animate-spin rounded-full border-2 border-current;
+    border-right-color: transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button[aria-busy='true']::before,
+    a[aria-busy='true']::before {
+      animation-duration: 3s;
+    }
+  }
+  .folder-crumbs {
+    @apply mb-1 flex flex-wrap items-center gap-1 text-sm text-slate-500;
+  }
+  .folder-crumb {
+    @apply min-h-6 rounded px-1 break-all text-brand-700 hover:underline;
+  }
+  .folder-crumb[aria-current] {
+    @apply font-semibold text-inherit no-underline;
+  }
+  html[data-theme='dark'] .folder-crumb:not([aria-current]) {
+    @apply text-brand-500;
+  }
+  .folder-picker {
+    @apply max-h-44 overflow-y-auto rounded-lg border border-slate-700/25 p-1;
+  }
+  .folder-entry {
+    @apply flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm break-all hover:bg-slate-800/8;
+  }
+  .folder-entry svg {
+    @apply size-4 shrink-0;
+  }
+  .folder-picker-note {
+    @apply px-2 py-1.5 text-sm text-slate-500;
+  }
+  #moveTargetProblem {
+    @apply text-warn-500;
+  }
+  .lifecycle-rule {
+    @apply mb-3 flex min-w-0 flex-col gap-3 rounded-lg border border-slate-700/25 p-4;
+  }
+  .lifecycle-rule > button {
+    @apply self-start;
+  }
+  /* Focused only so that keyboard and screen reader users keep their place after an update. */
+  .page-title[tabindex='-1']:focus {
+    outline: none;
+  }
+  .lifecycle-rule.is-readonly {
+    @apply gap-0 border-dashed;
+  }
+  .lifecycle-head {
+    @apply flex flex-wrap items-end gap-3;
+  }
+  .lifecycle-head .lifecycle-check {
+    @apply min-h-10;
+  }
+  .lifecycle-heading {
+    @apply mt-2 flex flex-wrap items-baseline gap-2 text-sm font-semibold;
+  }
+  .lifecycle-heading .field-help {
+    @apply mt-0 font-normal;
+  }
+  .lifecycle-line {
+    @apply flex flex-wrap items-center gap-2 text-sm;
+  }
+  .lifecycle-number.input {
+    @apply w-20 tabular-nums;
+  }
+  .lifecycle-check {
+    @apply flex items-center gap-2 text-sm;
+  }
+  .upload-progress-button {
+    @apply fixed bottom-4 left-4 z-40 flex min-h-11 items-center gap-2 rounded-full bg-brand-700 px-4 text-sm font-semibold text-white tabular-nums shadow-lg hover:bg-brand-600;
+  }
+  .upload-progress-button.hidden {
+    display: none;
+  }
+  .upload-progress-button svg {
+    @apply size-4 shrink-0;
   }
   .dropdown-menu {
     @apply absolute right-0 z-20 mt-2 w-40 rounded-lg border border-slate-700/20 bg-white p-1 shadow-xl;
@@ -878,7 +1082,7 @@
     color: var(--tone);
     background: color-mix(in srgb, var(--tone) 14%, transparent);
     box-shadow: 0 0 0 0.6rem color-mix(in srgb, var(--tone) 6%, transparent);
-    animation: upload-result-pop .45s cubic-bezier(.2, 1.4, .4, 1) both;
+    animation: upload-result-pop .45s cubic-bezier(.16, 1, .3, 1) both;
   }
   .upload-result-badge svg {
     @apply size-10;

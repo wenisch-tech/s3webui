@@ -45,6 +45,7 @@ public class UiController {
             log.error("Failed to list buckets", e);
             model.addAttribute("buckets", java.util.List.of());
             model.addAttribute("error", e.getMessage());
+            describeError(model, e);
         }
         return "buckets";
     }
@@ -78,6 +79,7 @@ public class UiController {
             model.addAttribute("objects", java.util.List.of());
             model.addAttribute("breadcrumbs", java.util.List.of());
             model.addAttribute("error", e.getMessage());
+            describeError(model, e);
         }
         return "bucket";
     }
@@ -115,6 +117,7 @@ public class UiController {
             model.addAttribute("currentPage", 1);
             model.addAttribute("pageCount", 1);
             model.addAttribute("error", exception.getMessage());
+            describeError(model, exception);
         }
         return "search";
     }
@@ -141,6 +144,13 @@ public class UiController {
     @GetMapping("/history")
     public String history() {
         return "history";
+    }
+
+    private void describeError(Model model, Exception exception) {
+        if (exception instanceof software.amazon.awssdk.awscore.exception.AwsServiceException aws) {
+            model.addAttribute("errorStatus", aws.statusCode());
+            model.addAttribute("errorCode", aws.awsErrorDetails() == null ? null : aws.awsErrorDetails().errorCode());
+        }
     }
 
     private java.util.List<java.util.Map<String, String>> buildBreadcrumbs(String prefix) {

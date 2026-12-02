@@ -19,11 +19,13 @@
         </p>
       </div>
 
-      <ul class="mb-4 flex gap-2" role="tablist">
+      <ul class="mb-4 flex flex-wrap gap-2 whitespace-nowrap" role="tablist">
         <li class="" role="presentation">
           <button
             class="tab active"
             id="adminTabBtn-keys"
+            role="tab"
+            aria-selected="true"
             onclick="switchAdminTab('keys')"
             type="button"
           >
@@ -35,6 +37,8 @@
           <button
             class="tab"
             id="adminTabBtn-users"
+            role="tab"
+            aria-selected="false"
             onclick="switchAdminTab('users')"
             type="button"
           >
@@ -43,7 +47,7 @@
           </button>
         </li>
         <li class="" role="presentation">
-          <button class="tab" id="adminTabBtn-iam" onclick="switchAdminTab('iam')" type="button">
+          <button class="tab" role="tab" aria-selected="false" id="adminTabBtn-iam" onclick="switchAdminTab('iam')" type="button">
             <i data-icon="shield-check"></i>
             IAM
           </button>
@@ -52,6 +56,8 @@
           <button
             class="tab"
             id="adminTabBtn-general"
+            role="tab"
+            aria-selected="false"
             onclick="switchAdminTab('general')"
             type="button"
           >
@@ -63,6 +69,8 @@
           <button
             class="tab"
             id="adminTabBtn-about"
+            role="tab"
+            aria-selected="false"
             onclick="switchAdminTab('about')"
             type="button"
           >
@@ -85,7 +93,7 @@
             </button>
           </div>
           <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table stack-table">
               <thead>
                 <tr>
                   <th>Name</th>
@@ -115,7 +123,7 @@
             </button>
           </div>
           <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table stack-table">
               <thead>
                 <tr>
                   <th>E-mail</th>
@@ -538,9 +546,11 @@
           .forEach((tab) => tab.classList.toggle('hidden', tab.id !== 'tab-' + name));
         document
           .querySelectorAll('[id^="adminTabBtn-"]')
-          .forEach((button) =>
-            button.classList.toggle('active', button.id === 'adminTabBtn-' + name),
-          );
+          .forEach((button) => {
+            const active = button.id === 'adminTabBtn-' + name;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-selected', String(active));
+          });
         // IAM probes the storage backend, so only do it once the tab is actually opened.
         if (name === 'iam') window.initIam?.();
       }
@@ -577,12 +587,12 @@
         _credentials.forEach((credential) => {
           const row = document.createElement('tr');
           row.innerHTML = `
-                <td class="font-medium">${escapeHtml(credential.name)}</td>
-                <td class="text-sm text-slate-500">${escapeHtml(credential.endpointUrl)}</td>
-                <td class="text-sm text-slate-500">${escapeHtml(credential.region)}</td>
-                <td class="font-mono text-xs text-slate-500">${escapeHtml(credential.accessKey)}</td>
-                <td>${describeGrants(credential.grants)}</td>
-                <td>${
+                <td data-label="Name" class="font-medium">${escapeHtml(credential.name)}</td>
+                <td data-label="Endpoint" class="text-sm text-slate-500">${escapeHtml(credential.endpointUrl)}</td>
+                <td data-label="Region" class="text-sm text-slate-500">${escapeHtml(credential.region)}</td>
+                <td data-label="Access key" class="font-mono text-xs text-slate-500">${escapeHtml(credential.accessKey)}</td>
+                <td data-label="Available to">${describeGrants(credential.grants)}</td>
+                <td data-label="Status">${
                   credential.enabled
                     ? '<span class="badge-good">Enabled</span>'
                     : '<span class="badge">Disabled</span>'
@@ -760,7 +770,7 @@
 
       async function deleteCredential(id) {
         const credential = _credentials.find((item) => item.id === id);
-        if (!confirm(`Delete the S3 key "${credential ? credential.name : id}"?`)) return;
+        if (!(await confirmAction({ title: 'Delete S3 key', message: `Delete the S3 key "${credential ? credential.name : id}"?`, action: 'Delete key' }))) return;
 
         const response = await apiFetch(`/api/admin/credentials/${id}`, { method: 'DELETE' });
         if (!response.ok) {
@@ -794,22 +804,22 @@
 
           const row = document.createElement('tr');
           row.innerHTML = `
-                <td class="font-medium">${escapeHtml(user.email)}</td>
-                <td><span class="badge">${user.provider}</span></td>
-                <td>
+                <td data-label="Email" class="font-medium">${escapeHtml(user.email)}</td>
+                <td data-label="Provider"><span class="badge">${user.provider}</span></td>
+                <td data-label="Role">
                     <select class="input" data-id="${user.id}"
                             onchange="updateUser(Number(this.getAttribute('data-id')), {role: this.value})">
                         ${roleOptions}
                     </select>
                 </td>
-                <td>
+                <td data-label="Status">
                     <div class="flex items-center gap-2">
                         <input class="form-check-input" type="checkbox" data-id="${user.id}"
                                ${user.enabled ? 'checked' : ''}
                                onchange="updateUser(Number(this.getAttribute('data-id')), {enabled: this.checked})"/>
                     </div>
                 </td>
-                <td class="text-sm text-slate-500">${user.lastLoginAt ? escapeHtml(user.lastLoginAt.replace('T', ' ').substring(0, 16)) : '—'}</td>
+                <td data-label="Last login" class="text-sm text-slate-500">${user.lastLoginAt ? escapeHtml(formatDateTime(user.lastLoginAt)) : '—'}</td>
                 <td class="whitespace-nowrap text-right">
                     <button class="btn-icon" data-id="${user.id}" aria-label="Reset password for ${escapeHtml(user.email)}"
                             ${user.provider === 'LOCAL' ? 'title="Reset password"' : 'disabled title="Password is managed by the identity provider"'}
@@ -901,7 +911,7 @@
       }
 
       async function deleteUser(id) {
-        if (!confirm('Delete this user?')) return;
+        if (!(await confirmAction({ title: 'Delete user', message: 'Delete this user? This cannot be undone.', action: 'Delete user' }))) return;
 
         const response = await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
         if (!response.ok) {

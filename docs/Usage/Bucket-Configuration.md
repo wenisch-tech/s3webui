@@ -4,7 +4,7 @@ sidebar_label: Bucket settings
 
 # Bucket policies, CORS, versioning and lifecycle rules
 
-Open a bucket and select **Permissions** or **CORS** to configure that bucket on the storage backend. These controls require the selected S3 key to have the corresponding backend permissions.
+Open a bucket and select **Permissions** or **CORS** to configure that bucket on the storage backend. On a phone, these buttons are under **Bucket settings**. These controls require the selected S3 key to have the corresponding backend permissions.
 
 ## Bucket policy
 
@@ -93,6 +93,8 @@ Use **Remove** to delete the bucket policy altogether. This can revoke access im
 
 The CORS editor uses the same shape as `aws s3api get-bucket-cors` and `put-bucket-cors`: a root `CORSRules` array. CORS controls which web origins may call the **S3 endpoint** directly. It does not configure access to the S3 Web UI application.
 
+A bucket without rules opens with an empty editor. **Insert example** fills in a restrictive starting rule; replace its origin with your own before saving.
+
 ```json
 {
   "CORSRules": [
@@ -158,25 +160,25 @@ Some S3-compatible servers do not implement the versioning or lifecycle APIs; th
 
 ### Browsing, restoring and deleting versions
 
-Every file row has a **Versions** button (archive icon). It lists all versions and delete markers of that object, newest first. From there you can:
+Every file row has a **Versions** button (clock icon). It lists all versions and delete markers of that object, newest first. From there you can:
 
 - **Download** any version.
 - **Restore** an older version. It is copied over the key and becomes the latest version; the old version is kept.
-- **Delete** a version permanently (click twice to confirm). Deleting a *delete marker* brings a deleted object back.
+- **Delete** a version permanently. The row then asks you to confirm with **Delete permanently**, or **Delete the only copy** when no other version exists. Removing a *delete marker* (**Remove marker**) brings a deleted object back.
 
 Objects deleted while versioning was enabled no longer appear in the file list (only a delete marker remains), so they can't be opened from there yet.
 
 ## Lifecycle rules
 
-The **Lifecycle** button edits the bucket's lifecycle rules. Each rule has an ID, a prefix filter (empty means the whole bucket), and any of these actions:
+The **Lifecycle** button edits the bucket's lifecycle rules. Each rule has a name (its S3 rule ID), a prefix filter (empty means the whole bucket), and any of these actions:
 
 | Action | Meaning |
 |---|---|
-| Expire after N days | Delete current objects N days after creation |
-| Transitions | After N days move objects to `STANDARD_IA`, `ONEZONE_IA`, `INTELLIGENT_TIERING`, `GLACIER_IR`, `GLACIER` or `DEEP_ARCHIVE` |
-| Delete noncurrent versions after N days (keep newest M) | Clean up old versions of versioned objects |
-| Abort incomplete uploads after N days | Removes orphaned multipart upload parts |
-| Remove expired delete markers | Cannot be combined with "Expire after" |
+| Delete files after N days | Delete current objects N days after creation |
+| Move to cheaper storage | After N days move objects to `STANDARD_IA`, `ONEZONE_IA`, `INTELLIGENT_TIERING`, `GLACIER_IR`, `GLACIER` or `DEEP_ARCHIVE` |
+| Delete old versions after N days, keeping the newest M | Clean up old versions of versioned objects |
+| Abort unfinished uploads after N days | Removes orphaned multipart upload parts |
+| Remove leftover delete markers | Cannot be combined with "Delete files after" |
 
 Rules using features the editor cannot represent (tag or object-size filters, date-based actions, noncurrent-version transitions) and the retention rule created by the Versioning dialog are shown read-only and are written back unchanged on save. Removing every editable rule deletes the lifecycle configuration only if no read-only rules remain. Some S3-compatible servers support only part of the lifecycle API.
 

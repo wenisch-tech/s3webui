@@ -7,6 +7,8 @@ import { principalDisplayName } from './grant-editor.mjs';
 import { createObjectTableController, syncObjectSelectAll,
   toggleVisibleObjectSelection } from './object-sort.mjs';
 import { appUrl } from './url.js';
+import { createDialogs } from './dialogs.mjs';
+import { describeDateTime, formatDate, formatDateTime, localizeTimes } from './dates.mjs';
 import { createObjectViewController } from './object-view.mjs';
 import { createHoverPreview, enhanceImageRow, previewPath } from './image-preview.mjs';
 import { interceptDownloadClick, startDownload } from './download.mjs';
@@ -15,6 +17,11 @@ import { globalSearchPagePath, globalSearchResultPath } from './global-search.mj
 import { bucketSearchApiPath, formatObjectSize, relativeBucketResultParent,
   relativeBucketResultPath } from './bucket-search.mjs';
 import { renderIcons as renderHeroicons } from './icons.mjs';
+import { describeFailure, failureMessage } from './errors.mjs';
+import { createBusyTracker } from './busy.mjs';
+import { createPageRefresher } from './refresh.mjs';
+import { createFolderPicker, destinationProblem, cleanPath } from './folder-picker.mjs';
+import { initDeleteBucket } from './delete-bucket.mjs';
 
 function renderIcons() {
   renderHeroicons();
@@ -30,7 +37,7 @@ window.appUrl = appUrl;
 window.startDownload = startDownload;
 // Capture phase, so it runs before any other click handler sees a download link.
 document.addEventListener('click', event => interceptDownloadClick(event) || interceptExternalClick(event), true);
-const objectTable = createObjectTableController();
+let objectTable = createObjectTableController();
 window.filterObjectTable = query => objectTable.filter(query);
 window.sortObjectTable = key => objectTable.sort(key);
 window.goToObjectPage = page => objectTable.goToPage(page);
@@ -59,6 +66,8 @@ Alpine.start();
 window.refreshIcons = renderIcons;
 
 window.showPageLoading = () => {
+  // The browser asks before leaving during an upload; staying must not leave the overlay behind.
+  if (window.isUploading?.()) return;
   const loader = document.getElementById('pageLoader');
   if (!loader) return;
   loader.classList.add('is-visible');
@@ -98,17 +107,44 @@ window.cfgResetRemove = id => { const b = document.getElementById(id); if (!b) r
 window.cfgEnsureEditor = (hostId, instance) => instance || createJsonEditor(document.getElementById(hostId));
 window.cfgPretty = s => { try { return JSON.stringify(JSON.parse(s), null, 2); } catch { return s; } };
 
-window.openDialog = id => { const dialog = document.getElementById(id); if (!dialog) return; dialog.classList.remove('hidden'); dialog.setAttribute('aria-hidden', 'false'); dialog.querySelector('[data-autofocus]')?.focus(); };
-window.closeDialog = id => { const dialog = document.getElementById(id); if (!dialog) return; dialog.classList.add('hidden'); dialog.setAttribute('aria-hidden', 'true'); dialog.dispatchEvent(new CustomEvent('s3webui:dialogclosed', { bubbles: true })); };
-document.addEventListener('keydown', event => { if (event.key !== 'Escape') return; const dialogs = [...document.querySelectorAll('.modal-backdrop:not(.hidden)')]; const dialog = dialogs.at(-1); if (dialog && dialog.dataset.static !== 'true') closeDialog(dialog.id); });
+const dialogs = createDialogs();
+window.openDialog = dialogs.open;
+window.closeDialog = dialogs.close;
+// The request that follows a confirmation belongs to the button that asked for it.
+window.confirmAction = async options => {
+  const opener = document.activeElement;
+  const confirmed = await dialogs.confirmAction(options);
+  if (confirmed) busy.setTrigger(opener);
+  return confirmed;
+};
+document.addEventListener('keydown', dialogs.keydown);
 document.addEventListener('click', event => { if (event.target.classList.contains('modal-backdrop') && event.target.dataset.static !== 'true') closeDialog(event.target.id); });
+
+window.formatDate = formatDate;
+window.formatDateTime = formatDateTime;
+window.describeDateTime = describeDateTime;
+document.addEventListener('DOMContentLoaded', () => localizeTimes());
+
+// A change that reloads the page leaves its confirmation behind for the next one.
+const FLASH_KEY = 's3webui-flash';
+window.reloadWithToast = message => { try { sessionStorage.setItem(FLASH_KEY, message); } catch {} location.reload(); };
+document.addEventListener('DOMContentLoaded', () => {
+  let message = null;
+  try { message = sessionStorage.getItem(FLASH_KEY); sessionStorage.removeItem(FLASH_KEY); } catch {}
+  if (message) window.showToast(message, 'success');
+});
 
 const csrfToken = () => { const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/); return match ? decodeURIComponent(match[1]) : null; };
 window.csrfToken = csrfToken;
+const busy = createBusyTracker();
+document.addEventListener('click', busy.capture, true);
 const apiFetch = (url, options = {}) => {
   const method = (options.method || 'GET').toUpperCase(), headers = new Headers(options.headers || {});
   if (!['GET','HEAD','OPTIONS','TRACE'].includes(method)) { const token = csrfToken(); if (token) headers.set('X-XSRF-TOKEN', token); }
-  return fetch(appUrl(url), {...options, headers, credentials:'same-origin'});
+  return busy.track(fetch(appUrl(url), {...options, headers, credentials:'same-origin'}).catch(error => {
+    if (error.name === 'AbortError') throw error;
+    throw new Error('Could not reach S3 Web UI. Check your connection and try again.');
+  }));
 };
 window.apiFetch = apiFetch;
 async function loadS3SessionStatus() { if (!document.getElementById('s3SessionModal')) return null; try { const response = await apiFetch('/api/s3/session', {headers:{Accept:'application/json'}}); return response.ok ? response.json() : null; } catch (error) { showToast(error.message || 'Failed to read the S3 session status', 'danger'); return null; } }
@@ -134,7 +170,22 @@ window.useOwnCredentials = async () => { const payload={accessKey:s3AccessKey.va
 function showS3SessionError(message){const error=document.getElementById('s3SessionError');if(error){error.textContent=message;error.classList.remove('hidden')}else showToast(message,'danger')}
 function hideS3SessionError(){const error=document.getElementById('s3SessionError');if(error){error.textContent='';error.classList.add('hidden')}}
 function escapeMarkup(value){return String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-window.getResponseErrorMessage = async (response, fallback = 'Request failed') => { const text = await response.text(); if (!text) return fallback; try { const data = JSON.parse(text); return data.message || data.error || text; } catch { return text; } };
+window.describeFailure = describeFailure;
+window.getResponseErrorMessage = async (response, fallback = 'Request failed') => {
+  const text = await response.text();
+  let message = text;
+  try { const data = JSON.parse(text); message = data.message || data.error || text; } catch {}
+  return failureMessage(fallback, { status: response.status, code: response.headers.get('X-S3-Error-Code') || '', message });
+};
+// Errors rendered with the page get the same wording as errors from requests.
+function explainServerErrors() {
+  document.querySelectorAll('[data-server-error]').forEach(alert => {
+    const span = alert.querySelector('span');
+    span.textContent = failureMessage(alert.dataset.serverError,
+      { status: Number(alert.dataset.errorStatus || 0), code: alert.dataset.errorCode || '', message: span.textContent });
+  });
+}
+document.addEventListener('DOMContentLoaded', explainServerErrors);
 
 function createBucketSearchResultRow(result) {
   const row = document.createElement('tr');
@@ -157,6 +208,7 @@ function createBucketSearchResultRow(result) {
     checkbox.className = 'obj-check';
     checkbox.type = 'checkbox';
     checkbox.value = result.key;
+    checkbox.setAttribute('aria-label', `Select ${result.name}`);
     checkbox.addEventListener('change', () => syncObjectSelectAll());
     selectionCell.appendChild(checkbox);
   }
@@ -191,11 +243,7 @@ function createBucketSearchResultRow(result) {
   modifiedCell.className = 'text-slate-500';
   modifiedCell.textContent = isFolder
     ? ''
-    : result.lastModified
-      ? new Date(result.lastModified).toLocaleString([], {
-          year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
-        })
-      : '-';
+    : formatDateTime(result.lastModified);
 
   const actionsCell = document.createElement('td');
   if (!isFolder) {
@@ -267,11 +315,15 @@ function enhanceObjectRow(row) {
   });
 }
 
-function initImagePreviews() {
+function enhanceImageRows() {
   const body = document.getElementById('objectTableBody');
   if (!body) return;
   [...body.rows].forEach(enhanceObjectRow);
   renderIcons();
+}
+
+function initImagePreviews() {
+  enhanceImageRows();
   // Drop the picture on close; removing the attribute (unlike src='') raises no error event.
   document.getElementById('imagePreviewModal')?.addEventListener('s3webui:dialogclosed',
     () => document.getElementById('imagePreviewImage').removeAttribute('src'));
@@ -553,4 +605,74 @@ function initGlobalSearch() {
 }
 document.addEventListener('DOMContentLoaded', initGlobalSearch);
 
-window.showToast = (message, type = 'info') => { const container = document.getElementById('toastContainer'); if (!container) return; const toast = document.createElement('div'); toast.className = `toast ${type}`; toast.setAttribute('role', 'status'); toast.innerHTML = `<span>${String(message || '').replace(/[<>"'&]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span><button class="btn-icon shrink-0" aria-label="Dismiss"><i data-icon="x-mark"></i></button>`; toast.querySelector('button').onclick = () => toast.remove(); container.appendChild(toast); renderIcons(); setTimeout(() => toast.remove(), 4500); };
+const refresher = createPageRefresher({
+  fetchPage: async () => {
+    const response = await fetch(location.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } });
+    // A redirect means the session ended; only a real navigation can follow it.
+    if (!response.ok || response.redirected) throw new Error('The page could not be read');
+    return response.text();
+  },
+  before: () => {
+    imageHover?.hide();
+    return {
+      table: document.getElementById('objectTableBody') ? objectTable.snapshot() : null,
+      query: document.getElementById('objectSearch')?.value || '',
+      subfolders: Boolean(document.getElementById('searchSubfolders')?.checked)
+    };
+  },
+  after: state => {
+    objectTable = createObjectTableController(document, state.table);
+    objectView.restore();
+    const search = document.getElementById('objectSearch');
+    const subfolders = document.getElementById('searchSubfolders');
+    if (search) search.value = state.query;
+    if (subfolders) subfolders.checked = state.subfolders;
+    enhanceImageRows();
+    initBucketSubfolderSearch();
+    if (state.subfolders) search?.dispatchEvent(new Event('input'));
+    initGlobalSearch();
+    explainServerErrors();
+    localizeTimes();
+    renderIcons();
+    document.dispatchEvent(new CustomEvent('s3webui:refreshed'));
+  }
+});
+/** Shows the result of a change; falls back to a full reload if the page cannot be re-read. */
+window.refreshPage = async message => {
+  try {
+    await refresher();
+    if (message) window.showToast(message, 'success');
+  } catch {
+    if (message) window.reloadWithToast(message);
+    else location.reload();
+  }
+};
+window.finishChange = (dialogId, message) => {
+  closeDialog(dialogId);
+  return window.refreshPage(message);
+};
+/** Leaves a confirmation for the page being navigated to. */
+window.flashToast = message => { try { sessionStorage.setItem(FLASH_KEY, message); } catch {} };
+
+window.openDeleteBucket = initDeleteBucket({ request: apiFetch, describe: (...args) => window.getResponseErrorMessage(...args), open: dialogs.open, close: dialogs.close });
+window.createFolderPicker = createFolderPicker;
+window.destinationProblem = destinationProblem;
+window.cleanPath = cleanPath;
+// A menu inside a scrolling table is placed against the viewport so the table cannot clip it.
+window.placeMenu = (toggle, menu, attempts = 10) => {
+  // Its height is unknown until it has been shown, which may take a frame or two.
+  if (!menu.offsetHeight) {
+    if (attempts) requestAnimationFrame(() => window.placeMenu(toggle, menu, attempts - 1));
+    return;
+  }
+  const anchor = toggle.getBoundingClientRect();
+  const below = anchor.bottom + menu.offsetHeight + 8 <= window.innerHeight;
+  menu.style.position = 'fixed';
+  menu.style.margin = '0';
+  menu.style.left = `${Math.max(8, anchor.right - menu.offsetWidth)}px`;
+  menu.style.right = 'auto';
+  menu.style.top = `${below ? anchor.bottom + 4 : Math.max(8, anchor.top - menu.offsetHeight - 4)}px`;
+};
+
+window.showToast = (message, type = 'info') => { const container = document.getElementById('toastContainer'); if (!container) return; const toast = document.createElement('div'); toast.className = `toast ${type}`; toast.setAttribute('role', 'status'); toast.innerHTML = `<span>${String(message || '').replace(/[<>"'&]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span><button class="btn-icon shrink-0" aria-label="Dismiss"><i data-icon="x-mark"></i></button>`; toast.querySelector('button').onclick = () => toast.remove(); container.appendChild(toast); renderIcons(); // Errors stay until dismissed; the same error is not stacked twice.
+  if (type === 'danger') [...container.children].filter(other => other !== toast && other.textContent === toast.textContent).forEach(other => other.remove()); else setTimeout(() => toast.remove(), 4500); };

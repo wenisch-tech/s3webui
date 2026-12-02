@@ -7,8 +7,13 @@ import { oneDark } from '@codemirror/theme-one-dark';
 
 const heightCap = EditorView.theme({
   '&': { maxHeight: '24rem', fontSize: '0.8125rem' },
+  '.cm-content, .cm-gutter': { minHeight: '8rem' },
   '.cm-scroller': { overflow: 'auto', fontFamily: 'var(--font-mono, ui-monospace, monospace)' },
 });
+
+// An empty document means "nothing yet", not a syntax error.
+const parseJson = jsonParseLinter();
+const lintJson = (view) => (view.state.doc.toString().trim() ? parseJson(view) : []);
 
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 const themeExtension = () => (isDark() ? oneDark : []);
@@ -27,7 +32,7 @@ export function createJsonEditor(host, doc = '', { onChange } = {}) {
       basicSetup,
       json(),
       lintGutter(),
-      linter(jsonParseLinter()),
+      linter(lintJson),
       heightCap,
       themeCompartment.of(themeExtension()),
       editableCompartment.of(EditorView.editable.of(true)),

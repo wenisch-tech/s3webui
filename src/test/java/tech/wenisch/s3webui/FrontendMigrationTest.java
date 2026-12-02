@@ -33,7 +33,9 @@ class FrontendMigrationTest {
     String objectSort = Files.readString(Path.of("src/main/frontend/object-sort.mjs"));
 
     assertThat(buckets).contains("bucketCardsView", "bucketPieView", "bucketTableView",
-        "createBucketModal", "deleteBucketModal");
+        "createBucketModal", "fragments/delete-bucket :: deleteBucket", "fragments/bucket-menu :: menu");
+    assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/delete-bucket.html")))
+        .contains("deleteBucketModal", "deleteBucketTyped", "deleteBucketForce");
     assertThat(bucket).contains("createFolderModal", "uploadModal", "renameModal",
         "deleteObjectModal", "folderNameError",
         "bucketPolicyModal", "bucketPolicyVisual", "createPolicyView", "bucketCorsModal", "bucketVersioningModal", "bucketLifecycleModal", "versionsModal",
@@ -139,7 +141,9 @@ class FrontendMigrationTest {
     String migration = Files.readString(Path.of("src/main/resources/templates/fragments/migration.html"));
     String frontend = Files.readString(Path.of("src/main/frontend/s3webui.js"));
 
-    assertThat(buckets).contains("openMigration(this.dataset.bucket)");
+    assertThat(buckets).contains("fragments/bucket-menu :: menu");
+    assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/bucket-menu.html")))
+        .contains("openMigration(this.dataset.bucket)");
     assertThat(bucket).contains("id=\"migrateSelectedBtn\"", "openMigrationFromSelection()",
         "migrateSelectedBtn.classList.toggle");
     assertThat(shell).contains("fragments/migration :: migration");

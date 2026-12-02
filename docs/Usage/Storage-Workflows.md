@@ -38,7 +38,7 @@ Select **Upload** and choose files or drop them onto the dialog. Duplicate selec
 | 5 MB or smaller | Regular form upload through S3 Web UI |
 | Larger than 5 MB | Server-proxied S3 multipart upload with 5 MB parts |
 
-Multipart parts are proxied through the application, avoiding browser-to-S3 CORS requirements. The UI shows per-file and overall progress. After a completed batch, select **Upload another batch** to clear the list and begin again. Closing the dialog reloads the bucket when at least one upload succeeded.
+Multipart parts are proxied through the application, avoiding browser-to-S3 CORS requirements. The UI shows per-file and overall progress. Closing the dialog keeps the upload running; a progress button in the bottom-left corner opens it again. **Stop upload** asks for confirmation, keeps the files already uploaded and discards the rest. After a completed batch, select **Upload another batch** to clear the list and begin again. Closing the dialog updates the file list when at least one upload succeeded.
 
 The application accepts requests up to 5 GB by default. The multipart endpoint also rejects a single part larger than 5 GB. Upload failures leave the affected file marked as failed while later files in the batch continue; retry the file after fixing the endpoint, permission, or network issue.
 
@@ -59,9 +59,11 @@ Use the object-row actions for one file, or select multiple rows for bulk action
 
 Each folder row has a **Download folder as ZIP** button. To download several items at once, select them and use **Download selected as ZIP**. Folders are included recursively and keep their name inside the archive. The archive is streamed from S3 as it is built, and is limited to 10,000 objects per download.
 
+In the **Copy** and **Move** dialogs, pick the destination by browsing the target bucket's folders, or type a path to create a new one. A folder cannot be copied or moved into itself.
+
 When copying or moving a folder, its own name is preserved below the destination prefix. For example, moving `reports/` to `archive/` produces `archive/reports/...`. Transfers and renames are composed of S3 operations, not filesystem moves; avoid interrupting a large operation and verify the destination before deleting the source yourself.
 
-Deleting a non-empty bucket requires an explicit **Delete everything** confirmation. The application removes object versions and delete markers in batches before it deletes the bucket.
+Deleting a bucket requires typing its name. A non-empty bucket is deleted only when **Also delete all files in it** is selected. The application removes object versions and delete markers in batches before it deletes the bucket.
 
 ## Related guides
 

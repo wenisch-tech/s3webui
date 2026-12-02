@@ -56,7 +56,7 @@
         </button>
       </form>
 
-      <div th:if="${error}" class="alert alert-error mb-5">
+      <div th:if="${error}" class="alert alert-error mb-5" data-server-error="The search did not finish" th:attr="data-error-status=${errorStatus},data-error-code=${errorCode}">
         <i data-icon="shield-exclamation"></i>
         <span th:text="${error}">Search failed</span>
       </div>
@@ -111,6 +111,7 @@
               </span>
               <time
                 class="block"
+                data-local="datetime"
                 th:if="${result.lastModified != null}"
                 th:attr="datetime=${result.lastModified}"
                 th:text="${#temporals.format(result.lastModified, 'yyyy-MM-dd HH:mm')}"

@@ -17,6 +17,8 @@ import java.util.Map;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    static final String ERROR_CODE_HEADER = "X-S3-Error-Code";
+
     @ExceptionHandler(MissingS3ConfigurationException.class)
     public ResponseEntity<Map<String, String>> handleMissingS3Configuration(MissingS3ConfigurationException exception) {
         return ResponseEntity.status(428).body(Map.of("message", exception.getMessage()));
@@ -55,7 +57,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(S3Exception.class)
     public ResponseEntity<String> handleS3Exception(S3Exception exception) {
         int status = exception.statusCode() > 0 ? exception.statusCode() : 500;
-        return ResponseEntity.status(status).body(resolveMessage(exception));
+        return withErrorCode(exception, status);
     }
 
     /**
@@ -66,7 +68,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(AwsServiceException.class)
     public ResponseEntity<String> handleAwsServiceException(AwsServiceException exception) {
         int status = exception.statusCode() > 0 ? exception.statusCode() : 500;
-        return ResponseEntity.status(status).body(resolveMessage(exception));
+        return withErrorCode(exception, status);
     }
 
     @ExceptionHandler(RustFsAdminException.class)
@@ -78,6 +80,15 @@ public class ApiExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> handleRuntimeException(RuntimeException exception) {
         return ResponseEntity.status(500).body(resolveMessage(exception));
+    }
+
+    /** The AWS error code travels in a header, so the UI can explain it without changing the body. */
+    private ResponseEntity<String> withErrorCode(AwsServiceException exception, int status) {
+        var response = ResponseEntity.status(status);
+        if (exception.awsErrorDetails() != null && exception.awsErrorDetails().errorCode() != null) {
+            response.header(ERROR_CODE_HEADER, exception.awsErrorDetails().errorCode());
+        }
+        return response.body(resolveMessage(exception));
     }
 
     private String resolveMessage(Throwable throwable) {

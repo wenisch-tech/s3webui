@@ -1,0 +1,52 @@
+<!-- Shared by the dashboard and the bucket page; delete-bucket.mjs drives it. -->
+<div
+  th:fragment="deleteBucket"
+  id="deleteBucketModal"
+  class="modal-backdrop hidden"
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title text-bad-500">Delete bucket</h2>
+      <button class="btn-icon" onclick="closeDialog('deleteBucketModal')" aria-label="Close">
+        <i data-icon="x-mark"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="deleteBucketError" class="alert alert-error mb-3 hidden" role="alert"></div>
+      <p>
+        This permanently deletes
+        <strong class="break-all" data-delete-bucket-name></strong>. It cannot be undone.
+      </p>
+      <label class="mt-4 flex items-start gap-2">
+        <input type="checkbox" id="deleteBucketForce" class="obj-check" />
+        <span>
+          Also delete all files in it
+          <span class="field-help block">Without this, only an empty bucket can be deleted.</span>
+        </span>
+      </label>
+      <label class="field-label mt-4" for="deleteBucketTyped">
+        Type
+        <strong class="break-all select-all" data-delete-bucket-name></strong>
+        to confirm
+      </label>
+      <input
+        id="deleteBucketTyped"
+        class="input"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        data-autofocus
+      />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeDialog('deleteBucketModal')">Cancel</button>
+      <button id="deleteBucketConfirm" class="btn-danger" disabled>
+        <i data-icon="trash"></i>
+        <span id="deleteBucketLabel">Delete bucket</span>
+      </button>
+    </div>
+  </div>
+</div>

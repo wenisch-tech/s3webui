@@ -8,7 +8,7 @@
   <body>
     <nav th:replace="~{fragments/shell :: topbar('buckets')}"></nav>
     <main class="page">
-      <div th:if="${error}" class="alert alert-error mb-5">
+      <div th:if="${error}" class="alert alert-error mb-5" data-server-error="The buckets could not be listed" th:attr="data-error-status=${errorStatus},data-error-code=${errorCode}">
         <i data-icon="shield-exclamation"></i>
         <span th:text="${error}">Error connecting to S3</span>
       </div>
@@ -62,7 +62,7 @@
               <i data-icon="chart-pie"></i>
             </button>
           </div>
-          <button class="btn-primary" onclick="openDialog('createBucketModal')">
+          <button class="btn-primary" onclick="bucketName.value = ''; openDialog('createBucketModal')">
             <i data-icon="plus"></i>
             New bucket
           </button>
@@ -142,78 +142,20 @@
                 </a>
               </h2>
               <p class="bucket-created">
-                <time
-                  th:if="${bucket.creationDate != null}"
-                  th:attr="datetime=${bucket.creationDate}"
-                  th:text="'Created ' + ${#temporals.format(bucket.creationDate, 'MMM d, yyyy')}"
-                >
-                  Created date
-                </time>
+                <span th:if="${bucket.creationDate != null}">
+                  Created
+                  <time
+                    data-local="date"
+                    th:attr="datetime=${bucket.creationDate}"
+                    th:text="${#temporals.format(bucket.creationDate, 'yyyy-MM-dd')}"
+                  >
+                    date
+                  </time>
+                </span>
                 <span th:if="${bucket.creationDate == null}">Creation date unavailable</span>
               </p>
             </div>
-            <div class="relative" x-data="{open:false}" @keydown.escape.window="open=false">
-              <button
-                class="btn-icon bucket-actions"
-                @click="open=!open"
-                :aria-expanded="open"
-                th:attr="aria-label='Actions for ' + ${bucket.name}"
-                aria-haspopup="true"
-              >
-                <i data-icon="ellipsis-horizontal" aria-hidden="true"></i>
-              </button>
-              <div class="dropdown-menu" x-show="open" @click.outside="open=false" x-cloak>
-                <a class="dropdown-item" th:href="@{/buckets/{b}(b=${bucket.name})}">
-                  <i data-icon="folder-open"></i>
-                  Browse
-                </a>
-                <a
-                  class="dropdown-item"
-                  th:href="@{/buckets/{b}(b=${bucket.name}, dialog='permissions')}"
-                >
-                  <i data-icon="shield-check"></i>
-                  Permissions
-                </a>
-                <a
-                  class="dropdown-item"
-                  th:href="@{/buckets/{b}(b=${bucket.name}, dialog='cors')}"
-                >
-                  <i data-icon="globe-alt"></i>
-                  CORS
-                </a>
-                <a
-                  class="dropdown-item"
-                  th:href="@{/buckets/{b}(b=${bucket.name}, dialog='versioning')}"
-                >
-                  <i data-icon="clock"></i>
-                  Versioning
-                </a>
-                <a
-                  class="dropdown-item"
-                  th:href="@{/buckets/{b}(b=${bucket.name}, dialog='lifecycle')}"
-                >
-                  <i data-icon="arrow-path"></i>
-                  Lifecycle
-                </a>
-                <button
-                  class="dropdown-item"
-                  type="button"
-                  th:attr="data-bucket=${bucket.name}"
-                  onclick="openMigration(this.dataset.bucket)"
-                >
-                  <i data-icon="arrows-right-left"></i>
-                  Migrate…
-                </button>
-                <button
-                  class="dropdown-item text-bad-500"
-                  th:attr="data-bucket=${bucket.name}"
-                  onclick="confirmDeleteBucket(this.dataset.bucket)"
-                >
-                  <i data-icon="trash"></i>
-                  Delete
-                </button>
-              </div>
-            </div>
+            <div th:replace="~{fragments/bucket-menu :: menu(${bucket.name}, false)}"></div>
           </div>
           <div class="bucket-card-body">
             <dl class="bucket-stats">
@@ -283,11 +225,16 @@
                     bucket
                   </a>
                 </td>
-                <td
-                  class="text-slate-500"
-                  th:text="${bucket.creationDate != null ? #temporals.format(bucket.creationDate, 'yyyy-MM-dd') : 'Unknown date'}"
-                >
-                  date
+                <td class="text-slate-500">
+                  <time
+                    th:if="${bucket.creationDate != null}"
+                    data-local="date"
+                    th:attr="datetime=${bucket.creationDate}"
+                    th:text="${#temporals.format(bucket.creationDate, 'yyyy-MM-dd')}"
+                  >
+                    date
+                  </time>
+                  <span th:if="${bucket.creationDate == null}">Unknown date</span>
                 </td>
                 <td class="text-slate-500" th:attr="data-bucket-size-for=${bucket.name}">
                   Loading…
@@ -296,14 +243,7 @@
                   Loading…
                 </td>
                 <td>
-                  <button
-                    class="btn-danger"
-                    th:attr="data-bucket=${bucket.name}"
-                    onclick="confirmDeleteBucket(this.dataset.bucket)"
-                  >
-                    <i data-icon="trash"></i>
-                    <span class="sr-only">Delete</span>
-                  </button>
+                  <div th:replace="~{fragments/bucket-menu :: menu(${bucket.name}, true)}"></div>
                 </td>
               </tr>
             </tbody>
@@ -318,7 +258,7 @@
         </div>
         <h2 class="empty-title mt-4">No buckets found</h2>
         <p class="mt-1 text-sm text-slate-500">Create a bucket to start storing objects.</p>
-        <button class="btn-primary mt-5" onclick="openDialog('createBucketModal')">
+        <button class="btn-primary mt-5" onclick="bucketName.value = ''; openDialog('createBucketModal')">
           <i data-icon="plus"></i>
           Create your first bucket
         </button>
@@ -357,85 +297,33 @@
         </div>
       </div>
     </div>
-    <div
-      id="deleteBucketModal"
-      class="modal-backdrop hidden"
-      aria-hidden="true"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="deleteBucketTitle"
-    >
-      <div class="modal-card">
-        <div class="modal-header">
-          <h2 id="deleteBucketTitle" class="modal-title text-bad-500">Delete bucket</h2>
-          <button class="btn-icon" onclick="closeDialog('deleteBucketModal')" aria-label="Close">
-            <i data-icon="x-mark"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <p>
-            Delete
-            <strong id="deleteBucketName"></strong>
-            ?
-          </p>
-          <div class="alert alert-warn mt-4">
-            This action cannot be undone. The bucket must be empty unless you choose to delete its files too.
-          </div>
-          <label class="mt-4 flex items-center gap-2">
-            <input type="checkbox" id="deleteBucketForce" />
-            <span>Also permanently delete all files in this bucket</span>
-          </label>
-        </div>
-        <div class="modal-footer">
-          <button class="btn-secondary" onclick="closeDialog('deleteBucketModal')">Cancel</button>
-          <button class="btn-danger" onclick="doDeleteBucket()">Delete</button>
-        </div>
-      </div>
-    </div>
-    <div
-      id="forceDeleteBucketModal"
-      class="modal-backdrop hidden"
-      aria-hidden="true"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div class="modal-card">
-        <div class="modal-header">
-          <h2 class="modal-title text-bad-500">Delete bucket and all files?</h2>
-          <button class="btn-icon" onclick="closeDialog('forceDeleteBucketModal')" aria-label="Close">
-            <i data-icon="x-mark"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <p>
-            All files in
-            <strong id="forceDeleteBucketName"></strong>
-            will be permanently deleted together with the bucket.
-          </p>
-          <div class="alert alert-warn mt-4">This action cannot be undone.</div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn-secondary" onclick="closeDialog('forceDeleteBucketModal')">Cancel</button>
-          <button class="btn-danger" onclick="doDeleteBucket(true)">Delete everything</button>
-        </div>
-      </div>
-    </div>
+    <div th:replace="~{fragments/delete-bucket :: deleteBucket}"></div>
     <div th:replace="~{fragments/upload :: upload}"></div>
     <div th:replace="~{fragments/shell :: footer}"></div>
     <div th:replace="~{fragments/shell :: scripts}"></div>
     <script>
       document.addEventListener('DOMContentLoaded', () => {
         ensureS3ConfigDialog();
+        initBuckets();
+      });
+      document.addEventListener('s3webui:refreshed', initBuckets);
+      function initBuckets() {
         initBucketView();
+        // Re-apply the order the list was left in.
+        if (_bucketSort.chosen) {
+          const { key, dir } = _bucketSort;
+          _bucketSort.key = dir === 'asc' ? null : key;
+          _bucketSort.dir = 'asc';
+          sortBucketTable(key);
+        }
         loadBucketSizes();
         document.querySelectorAll('.bucket-card[data-bucket-url]').forEach((c) =>
           c.addEventListener('click', (e) => {
             if (!e.target.closest('a,button')) location.href = c.dataset.bucketUrl;
           }),
         );
-      });
-      let _bucketToDelete = null,
-        _bucketSort = { key: 'name', dir: 'asc' };
+      }
+      let _bucketSort = { key: 'name', dir: 'asc' };
       function initBucketView() {
         switchBucketView(localStorage.getItem('s3webui-bucket-view') || 'cards');
       }
@@ -556,6 +444,7 @@
         if (!body) return;
         _bucketSort.dir = _bucketSort.key === key && _bucketSort.dir === 'asc' ? 'desc' : 'asc';
         _bucketSort.key = key;
+        _bucketSort.chosen = true;
         [...body.rows]
           .sort((a, b) => {
             let x = key === 'name' ? a.dataset.name : Number(a.dataset[key] || 0),
@@ -618,37 +507,25 @@
             'beforeend',
             `<path d="M ${a} ${b} L ${p1} A ${r} ${r} 0 ${large} 1 ${p2} Z" fill="${i.color}"><title>${i.name}: ${formatBytes(i.size)}</title></path>`,
           );
+          const share = (i.size / total) * 100,
+            percent = i.size && share < 1 ? '<1%' : `${Math.round(share)}%`;
           legend.insertAdjacentHTML(
             'beforeend',
-            `<a class="flex items-center justify-between gap-3 border-b py-2 last:border-0 hover:text-brand-600" href="${appUrl('/buckets/' + encodeURIComponent(i.name))}"><span class="truncate"><span class="mr-2 inline-block size-2.5 rounded-full" style="background:${i.color}"></span>${i.name}</span><span class="text-slate-500">${formatBytes(i.size)}</span></a>`,
+            `<a class="flex items-center justify-between gap-3 border-b py-2 last:border-0 hover:text-brand-600" href="${appUrl('/buckets/' + encodeURIComponent(i.name))}"><span class="truncate"><span class="mr-2 inline-block size-2.5 rounded-full" style="background:${i.color}"></span>${i.name}</span><span class="shrink-0 text-slate-500">${formatBytes(i.size)} · ${percent}</span></a>`,
           );
           start = end;
         });
+        // A near-solid disc says little by itself, so say it in words.
+        const largest = items.reduce((a, b) => (b.size > a.size ? b : a));
+        if (items.length > 1 && largest.size / total >= 0.9) {
+          const note = document.createElement('p');
+          note.className = 'mb-2 font-medium';
+          note.textContent = `${largest.name} holds ${Math.floor((largest.size / total) * 100)}% of all stored data.`;
+          legend.prepend(note);
+        }
       }
       function confirmDeleteBucket(n) {
-        _bucketToDelete = n;
-        deleteBucketName.textContent = n;
-        forceDeleteBucketName.textContent = n;
-        deleteBucketForce.checked = false;
-        openDialog('deleteBucketModal');
-      }
-      function doDeleteBucket(confirmed) {
-        const force = deleteBucketForce.checked;
-        if (force && confirmed !== true) {
-          closeDialog('deleteBucketModal');
-          openDialog('forceDeleteBucketModal');
-          return;
-        }
-        apiFetch(
-          '/api/buckets/' + encodeURIComponent(_bucketToDelete) + (force ? '?force=true' : ''),
-          { method: 'DELETE' },
-        )
-          .then(async (r) =>
-            r.ok
-              ? location.reload()
-              : showToast(await getResponseErrorMessage(r, 'Failed to delete bucket'), 'danger'),
-          )
-          .catch((e) => showToast(e.message, 'danger'));
+        openDeleteBucket(n, () => refreshPage('Bucket deleted'));
       }
       function createBucket() {
         const n = bucketName.value.trim();
@@ -656,7 +533,7 @@
         apiFetch('/api/buckets?name=' + encodeURIComponent(n), { method: 'POST' })
           .then(async (r) =>
             r.ok
-              ? location.reload()
+              ? finishChange('createBucketModal', 'Bucket created')
               : showToast(await getResponseErrorMessage(r, 'Failed to create bucket'), 'danger'),
           )
           .catch((e) => showToast(e.message, 'danger'));

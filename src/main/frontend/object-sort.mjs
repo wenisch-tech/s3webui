@@ -165,7 +165,7 @@ function updatePaginationButtons(root, pageData, goToPage) {
   });
 }
 
-export function createObjectTableController(root = document) {
+export function createObjectTableController(root = document, previous = null) {
   const body = root.getElementById('objectTableBody');
   let allItems = body ? [...body.rows].map(rowToItem) : [];
   let orderedItems = [...allItems];
@@ -250,5 +250,18 @@ export function createObjectTableController(root = document) {
     render();
   };
 
-  return { filter, sort, goToPage, setPageSize, syncRows, render };
+  const snapshot = () => ({ ...state });
+
+  // Carries search, order and paging over to freshly rendered rows.
+  if (previous) {
+    Object.assign(state, previous);
+    if (state.sortKey) {
+      orderedItems = sortObjectItems(allItems, state.sortKey, state.sortDirection);
+      orderedItems.forEach(item => body?.append(item.row));
+      updateSortHeaders(root, state.sortKey, state.sortDirection);
+    }
+    render();
+  }
+
+  return { filter, sort, goToPage, setPageSize, syncRows, render, snapshot };
 }

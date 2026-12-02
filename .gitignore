@@ -12,6 +12,8 @@ node_modules/
 .classpath
 .project
 .vscode/
+.ada/*
+.impeccable/*
 
 # Local H2 database and generated encryption key
 /data/
@@ -19,7 +21,7 @@ node_modules/
 *.trace.db
 .agents/*
 skills-lock.json
-.ada/*
+
 # Documentation site (Docusaurus)
 /docs-site/node_modules/
 /docs-site/build*/

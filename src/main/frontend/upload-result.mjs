@@ -3,7 +3,7 @@ import { formatObjectSize } from './bucket-search.mjs';
 
 const files = count => `${count} file${count === 1 ? '' : 's'}`;
 
-/** {@code results} holds one {name, size, error?} per file of the batch. */
+/** {@code results} holds one {name, size, error?, stopped?} per file of the batch. */
 export function summarizeUpload(results, destination) {
   const done = results.filter(result => !result.error);
   const failed = results.length - done.length;
@@ -14,6 +14,12 @@ export function summarizeUpload(results, destination) {
     failed: Boolean(result.error),
     detail: result.error || formatObjectSize(result.size)
   }));
+  if (results.some(result => result.stopped)) {
+    const broken = results.filter(result => result.error && !result.stopped).length;
+    return { tone: 'partial', icon: 'exclamation-triangle', title: 'Upload stopped', items,
+      text: (done.length ? `${done.length} of ${results.length} files (${uploaded}) uploaded to ${destination}`
+        : `Nothing was uploaded to ${destination}`) + (broken ? `, ${broken} failed` : '') };
+  }
   if (!failed) {
     return { tone: 'success', icon: 'check', title: 'All done!', items,
       text: `${files(done.length)} (${uploaded}) uploaded to ${destination}` };

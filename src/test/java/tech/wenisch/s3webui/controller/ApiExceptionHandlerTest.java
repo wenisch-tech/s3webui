@@ -80,4 +80,18 @@ class ApiExceptionHandlerTest {
         assertEquals(400, response.getStatusCode().value());
         assertEquals("Policy has invalid resource", response.getBody());
     }
+
+    @Test
+    void theAwsErrorCodeIsPassedOnInAHeader() {
+        var exception = (software.amazon.awssdk.services.s3.model.S3Exception) software.amazon.awssdk.services.s3.model.S3Exception.builder()
+                .statusCode(409)
+                .awsErrorDetails(software.amazon.awssdk.awscore.exception.AwsErrorDetails.builder()
+                        .errorCode("BucketNotEmpty").errorMessage("not empty").build())
+                .build();
+
+        var response = handler.handleS3Exception(exception);
+
+        org.assertj.core.api.Assertions.assertThat(response.getHeaders().getFirst("X-S3-Error-Code")).isEqualTo("BucketNotEmpty");
+        org.assertj.core.api.Assertions.assertThat(response.getBody()).isEqualTo("not empty");
+    }
 }

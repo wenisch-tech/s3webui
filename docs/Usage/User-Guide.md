@@ -12,7 +12,7 @@ The key button in the top bar shows the storage connection for the current brows
 
 ## Browse and search
 
-- **Buckets** displays the buckets reachable with the active key. Switch between grid, table, and chart views; sort, create, or delete buckets.
+- **Buckets** displays the buckets reachable with the active key. Switch between grid, table, and chart views; sort, create, or delete buckets. The **…** menu on each card or list row opens the bucket's settings.
 - Open a bucket to navigate its prefixes with breadcrumbs. Object rows can be sorted by name, size, and last-modified time.
 - The search field in a bucket filters the current path as you type. Enable **Search subfolders** when the desired item may be below the current prefix.
 - The global search control searches every bucket available to the active key. It shows top suggestions and a paginated result page. Its per-session catalogue is cached for five minutes; use refresh when you need a new listing immediately.
@@ -50,7 +50,7 @@ Within a bucket, administrators and users with the underlying S3 permissions can
 
 - **Policy** to read, edit, or remove the bucket IAM policy. The editor validates JSON before it is sent to the storage service.
 - **CORS** to manage browser-origin rules in the `aws s3api` JSON shape. This configures the bucket, not S3 Web UI itself.
-- **Delete bucket** to remove an empty bucket. If the provider reports that it is not empty, the UI offers an explicit **Delete everything** confirmation.
+- **Delete bucket** to remove a bucket after you type its name. A non-empty bucket also needs **Also delete all files in it**.
 
 Treat a bucket policy and a CORS rule as production security settings. Test changes against a non-production bucket first, especially wildcard origins or broad policy principals.
 

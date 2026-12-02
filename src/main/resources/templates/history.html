@@ -40,7 +40,7 @@
       </section>
       <section class="panel">
         <div class="table-wrap">
-          <table class="data-table">
+          <table class="data-table stack-table">
             <thead>
               <tr>
                 <th>Time</th>
@@ -88,7 +88,7 @@
                 .toLowerCase()
                 .startsWith('failed:'),
               label = failed ? 'FAILED' : e.action || '-';
-            return `<tr><td class="text-xs text-slate-500">${escapeHtml(e.timestamp ? new Date(e.timestamp).toLocaleString() : '-')}</td><td>${escapeHtml(e.user || 'anonymous')}</td><td><span class="${failed ? 'badge-bad' : actionBadgeClass[e.action] || 'badge'}">${escapeHtml(label)}</span></td><td>${escapeHtml(e.resourceType || '-')}</td><td>${escapeHtml(e.bucket || '-')}</td><td>${escapeHtml(e.details || '-')}${e.key ? `<span class="mt-1 block text-xs text-slate-500">${escapeHtml(e.key)}</span>` : ''}</td></tr>`;
+            return `<tr><td data-label="Time" class="text-xs text-slate-500" title="${escapeHtml(describeDateTime(e.timestamp))}">${escapeHtml(formatDateTime(e.timestamp, { seconds: true }))}</td><td data-label="User">${escapeHtml(e.user || 'anonymous')}</td><td data-label="Action"><span class="${failed ? 'badge-bad' : actionBadgeClass[e.action] || 'badge'}">${escapeHtml(label)}</span></td><td data-label="Type">${escapeHtml(e.resourceType || '-')}</td><td data-label="Bucket">${escapeHtml(e.bucket || '-')}</td><td data-label="Details"><div class="min-w-0">${escapeHtml(e.details || '-')}${e.key ? `<span class="mt-1 block text-xs text-slate-500">${escapeHtml(e.key)}</span>` : ''}</div></td></tr>`;
           })
           .join('');
       }

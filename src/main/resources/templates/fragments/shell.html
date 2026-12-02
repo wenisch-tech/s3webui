@@ -305,7 +305,7 @@
 >
   <p>
     <a
-      class="hover:text-brand-600"
+      class="footer-link hover:text-brand-600"
       href="https://github.com/wenisch-tech/s3webui"
       target="_blank"
       rel="noopener noreferrer"
@@ -313,7 +313,7 @@
       S3WEBUI
     </a>
     <a
-      class="hover:text-brand-600"
+      class="footer-link hover:text-brand-600"
       th:href="${releasePageUrl}"
       target="_blank"
       rel="noopener noreferrer"
@@ -324,7 +324,7 @@
     </a>
     is open-source software made in Germany and licensed under the
     <a
-      class="hover:text-brand-600"
+      class="footer-link hover:text-brand-600"
       th:href="${licensePageUrl}"
       target="_blank"
       rel="noopener noreferrer"
@@ -369,5 +369,19 @@
   </div>
   <div th:replace="~{fragments/migration :: migration}"></div>
   <div class="toast-stack" id="toastContainer" aria-live="polite"></div>
+  <div id="confirmDialog" class="modal-backdrop hidden" aria-hidden="true" role="alertdialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="confirmDialogTitle" class="modal-title">Confirm</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmDialogMessage" class="break-words text-sm"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="confirmDialogDismiss" class="btn-secondary" onclick="closeDialog('confirmDialog')">Cancel</button>
+        <button id="confirmDialogAction" class="btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
   <script th:src="@{/js/s3webui.js}"></script>
 </div>

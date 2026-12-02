@@ -31,9 +31,7 @@
             <i data-icon="cloud-arrow-up" class="mx-auto"></i>
             <p class="mt-3 text-sm text-slate-500">
               Drag files here, or
-              <label class="cursor-pointer font-semibold text-brand-700" for="fileInput">
-                browse
-              </label>
+              <button type="button" class="link-button font-semibold" onclick="document.getElementById('fileInput').click()">browse</button>
               .
             </p>
             <input
@@ -59,7 +57,7 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button id="uploadCancelBtn" class="btn-secondary" onclick="closeDialog('uploadModal')">Cancel</button>
+          <button id="uploadCancelBtn" class="btn-secondary" onclick="cancelUpload()">Cancel</button>
           <button
             id="uploadAnotherBtn"
             class="btn-secondary hidden"
@@ -77,6 +75,10 @@
         </div>
       </div>
     </div>
+    <button id="uploadProgressBtn" type="button" class="upload-progress-button hidden" onclick="showUploadProgress()">
+      <i data-icon="arrow-up-tray"></i>
+      <span id="uploadProgressLabel">Uploading…</span>
+    </button>
     <div id="fileDropOverlay" class="file-drop" aria-hidden="true">
       <div class="file-drop-hint">
         <i data-icon="cloud-arrow-up"></i>

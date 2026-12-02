@@ -1,0 +1,52 @@
+<!-- The actions for one bucket, in the card and the list alike. -->
+<div
+  th:fragment="menu(name, floating)"
+  class="relative"
+  x-data="{open:false}"
+  @keydown.escape.window="open=false"
+  @resize.window="open=false"
+  @scroll.window="open=false"
+  th:attr="x-effect=${floating} ? 'open && $nextTick(() => placeMenu($refs.toggle, $refs.menu))' : null"
+>
+  <button
+    type="button"
+    class="btn-icon bucket-actions"
+    x-ref="toggle"
+    @click="open=!open"
+    :aria-expanded="open"
+    th:attr="aria-label='Actions for ' + ${name}"
+    aria-haspopup="true"
+  >
+    <i data-icon="ellipsis-horizontal" aria-hidden="true"></i>
+  </button>
+  <div class="dropdown-menu" x-ref="menu" x-show="open" @click.outside="open=false" x-cloak>
+    <a class="dropdown-item" th:href="@{/buckets/{b}(b=${name})}">
+      <i data-icon="folder-open"></i>
+      Browse
+    </a>
+    <a class="dropdown-item" th:href="@{/buckets/{b}(b=${name}, dialog='permissions')}">
+      <i data-icon="shield-check"></i>
+      Permissions
+    </a>
+    <a class="dropdown-item" th:href="@{/buckets/{b}(b=${name}, dialog='cors')}">
+      <i data-icon="globe-alt"></i>
+      CORS
+    </a>
+    <a class="dropdown-item" th:href="@{/buckets/{b}(b=${name}, dialog='versioning')}">
+      <i data-icon="clock"></i>
+      Versioning
+    </a>
+    <a class="dropdown-item" th:href="@{/buckets/{b}(b=${name}, dialog='lifecycle')}">
+      <i data-icon="arrow-path"></i>
+      Lifecycle
+    </a>
+    <button class="dropdown-item" type="button" th:attr="data-bucket=${name}" onclick="openMigration(this.dataset.bucket)">
+      <i data-icon="arrows-right-left"></i>
+      Migrate…
+    </button>
+    <button class="dropdown-item text-bad-500" type="button" th:attr="data-bucket=${name}" onclick="confirmDeleteBucket(this.dataset.bucket)">
+      <i data-icon="trash"></i>
+      Delete
+    </button>
+  </div>
+</div>
