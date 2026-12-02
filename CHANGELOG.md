@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.15.1 - 2026-12-02
+
+### [1.15.1](https://github.com/wenisch-tech/s3webui/compare/v1.15.0...v1.15.1) (2026-12-02)
+
+
+### Documentation
+
+* added signed sbom and attestation to image ([c92f526](https://github.com/wenisch-tech/s3webui/commit/c92f526387a9005d89f80feef34ea0f9b85a7735))
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.15.1
+
+
 ## v1.15.0 - 2026-12-02
 
 ## [1.15.0](https://github.com/wenisch-tech/s3webui/compare/v1.14.0...v1.15.0) (2026-12-02)
