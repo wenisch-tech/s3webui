@@ -53,6 +53,57 @@ jobs:
         with:
           driver: docker
 
+      - name: Resolve base image digest
+        id: base
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(docker buildx imagetools inspect cgr.dev/chainguard/jre:latest --format '{{.Manifest.Digest}}')"
+          [[ "$digest" == sha256:* ]] || { echo "Could not resolve the base image digest" >&2; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "image=cgr.dev/chainguard/jre:latest@$digest" >> "$GITHUB_OUTPUT"
+
+      # One list for the labels and the index annotations. It overrides what metadata-action would
+      # derive from the repository settings. Keep it in step with the LABEL block in the Dockerfile.
+      - name: Image metadata values
+        id: values
+        shell: bash
+        run: |
+          {
+            echo 'list<<METADATA'
+            echo 'org.opencontainers.image.title=S3 Web UI'
+            echo 'org.opencontainers.image.description=Web interface for S3-compatible object storage: browse, upload, migrate and manage buckets, access policies and IAM.'
+            echo 'org.opencontainers.image.url=https://s3webui.wenisch.tech'
+            echo 'org.opencontainers.image.documentation=https://s3webui.wenisch.tech/Installation/Docker'
+            echo 'org.opencontainers.image.source=https://github.com/wenisch-tech/s3webui'
+            echo 'org.opencontainers.image.authors=Jean-Fabian Wenisch (https://wenisch.tech)'
+            echo 'org.opencontainers.image.vendor=wenisch.tech'
+            echo 'org.opencontainers.image.licenses=AGPL-3.0-only'
+            echo 'org.opencontainers.image.version=${{ inputs.version }}'
+            echo 'org.opencontainers.image.revision=${{ github.sha }}'
+            echo 'org.opencontainers.image.created=${{ steps.build_meta.outputs.date }}'
+            echo 'org.opencontainers.image.base.name=cgr.dev/chainguard/jre:latest'
+            echo 'org.opencontainers.image.base.digest=${{ steps.base.outputs.digest }}'
+            echo 'tech.wenisch.image.verify=https://s3webui.wenisch.tech/Installation/Docker#image-metadata-and-verification'
+            echo 'METADATA'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Docker metadata (tags, labels, annotations)
+        id: meta
+        uses: docker/metadata-action@v6
+        env:
+          # The pushed image is an index; registries read its description from the index annotations.
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: manifest,index
+        with:
+          images: ${{ inputs.image }}
+          tags: |
+            type=raw,value=${{ inputs.version }}
+            type=raw,value=latest
+            type=raw,value=main
+            type=sha,format=short,prefix=sha-
+          labels: ${{ steps.values.outputs.list }}
+          annotations: ${{ steps.values.outputs.list }}
+
       - name: Build Docker image (local)
         id: docker_build
         uses: docker/build-push-action@v7
@@ -62,22 +113,32 @@ jobs:
           push: false
           load: true
           tags: ${{ inputs.image }}:${{ inputs.version }}
+          labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             BUILD_DATE=${{ steps.build_meta.outputs.date }}
             BUILD_VERSION=${{ inputs.version }}
             BUILD_REVISION=${{ github.sha }}
+            BASE_IMAGE=${{ steps.base.outputs.image }}
+            BASE_DIGEST=${{ steps.base.outputs.digest }}
 
-      - name: Docker metadata (GHCR tags)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ inputs.image }}
-          tags: |
-            type=raw,value=${{ inputs.version }}
-            type=raw,value=latest
-            type=raw,value=main
-            type=sha,format=short,prefix=sha-
+      - name: Check image metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          labels="$(docker image inspect "${{ inputs.image }}:${{ inputs.version }}" --format '{{json .Config.Labels}}')"
+          missing=0
+          for key in title description url documentation source authors vendor licenses version revision created base.name base.digest; do
+            if [ -z "$(jq -r --arg k "org.opencontainers.image.$key" '.[$k] // ""' <<<"$labels")" ]; then
+              echo "::error::Image label org.opencontainers.image.$key is missing or empty"
+              missing=1
+            fi
+          done
+          licence="$(jq -r '."org.opencontainers.image.licenses" // ""' <<<"$labels")"
+          if [ "$licence" != "AGPL-3.0-only" ]; then
+            echo "::error::Unexpected licence label: $licence"
+            missing=1
+          fi
+          exit "$missing"
 
       - name: Set up Trivy
         uses: aquasecurity/setup-trivy@v0.3.1
@@ -168,10 +229,13 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
           build-args: |
             BUILD_DATE=${{ steps.build_meta.outputs.date }}
             BUILD_VERSION=${{ inputs.version }}
             BUILD_REVISION=${{ github.sha }}
+            BASE_IMAGE=${{ steps.base.outputs.image }}
+            BASE_DIGEST=${{ steps.base.outputs.digest }}
 
       - name: Install Cosign
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

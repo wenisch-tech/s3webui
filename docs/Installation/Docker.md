@@ -21,7 +21,7 @@ docker run -d --name s3webui -p 8080:8080 \
 
 Open <http://localhost:8080> and continue with [First sign-in](../First-Steps.md). The three `S3_*` values are optional: they create a built-in S3 key for every signed-in user. Without them you add keys in the application.
 
-Pin a version tag such as `ghcr.io/wenisch-tech/s3webui:1.9.1` instead of `latest` for reproducible deployments. Images are signed with cosign.
+Pin a version tag such as `ghcr.io/wenisch-tech/s3webui:1.9.1` instead of `latest` for reproducible deployments. Images are signed with cosign; see [Image metadata and verification](#image-metadata-and-verification).
 
 ## Try it with a local RustFS
 
@@ -81,6 +81,41 @@ docker rm -f s3webui
 ```
 
 With Compose, run `docker compose pull && docker compose up -d`.
+
+## Image metadata and verification
+
+The image carries [OCI labels and annotations](https://github.com/opencontainers/image-spec/blob/main/annotations.md): title, description, version, source commit, licence, documentation and the base image it was built on. Read them with:
+
+```bash
+docker pull ghcr.io/wenisch-tech/s3webui:latest
+docker image inspect ghcr.io/wenisch-tech/s3webui:latest --format '{{json .Config.Labels}}'
+```
+
+Labels are only claims: anyone can build an image with the same ones. To confirm that an image was built by this project, verify its signature and provenance.
+
+**Signature** ([cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 3 or newer), signed without a long-lived key by the release workflow on `main`:
+
+```bash
+cosign verify ghcr.io/wenisch-tech/s3webui:latest \
+  --certificate-identity=https://github.com/wenisch-tech/s3webui/.github/workflows/_docker.yml@refs/heads/main \
+  --certificate-oidc-issuer=https://token.actions.githubusercontent.com
+```
+
+**Build provenance** ([GitHub CLI](https://cli.github.com/)), which shows the repository, commit and workflow that produced the image:
+
+```bash
+gh attestation verify oci://ghcr.io/wenisch-tech/s3webui:latest --repo wenisch-tech/s3webui
+```
+
+In deployments, verify and then use the digest (`ghcr.io/wenisch-tech/s3webui@sha256:...`) printed by these commands, because a tag can move.
+
+### Copying to Harbor or Artifactory
+
+The signature is stored next to the image as an OCI referrer. Harbor shows it from version 2.15 and Artifactory from 7.133. A plain `docker pull` and `docker push` leaves it behind, and some replication setups do too. Copy the image together with its signature using [ORAS](https://oras.land/) instead:
+
+```bash
+oras cp -r ghcr.io/wenisch-tech/s3webui:latest registry.example.com/tools/s3webui:latest
+```
 
 ## Next steps
 
