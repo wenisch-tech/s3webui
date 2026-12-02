@@ -101,7 +101,7 @@ a real deployment.
 -  **Search within buckets** — filter files and folders in the current path as you type, optionally include matching results from subfolders, and sort by name, size, or last modified date
 -  **Global search across buckets** — search file and folder names and paths across every bucket available to the selected S3 key, with five top suggestions, a complete results page, and a five-minute per-session catalog
 -  **File management** — upload with multipart progress and ETA, download objects, rename files without re-uploading, and delete objects or buckets
--  **Image previews** — thumbnails in the object listing, a larger preview on hover and a full-size view on click, for JPEG, PNG, GIF, WebP, BMP and AVIF (thumbnails can be switched off in the administration panel)
+-  **Image previews** — thumbnails in the object listing, a larger preview on hover, a full-size view on click and an optional card view, for JPEG, PNG, GIF, WebP, BMP and AVIF (thumbnails can be switched off in the administration panel)
 -  **Folder download** — download any folder, or a multi-selection of files and folders, as a ZIP (streamed, up to 10,000 objects)
 -  **Create buckets** — create new buckets directly from the UI
 -  **Migration** — copy or move whole buckets, folders or files to another S3 key in a two-pane dialog; the transfer runs on the server (nothing is downloaded), survives closing the browser or restarting the server, and shows live progress with a cancel button ([docs](docs/Usage/Migration.md))

@@ -7,6 +7,7 @@ import { principalDisplayName } from './grant-editor.mjs';
 import { createObjectTableController, syncObjectSelectAll,
   toggleVisibleObjectSelection } from './object-sort.mjs';
 import { appUrl } from './url.js';
+import { createObjectViewController } from './object-view.mjs';
 import { createHoverPreview, enhanceImageRow, previewPath } from './image-preview.mjs';
 import { interceptDownloadClick, startDownload } from './download.mjs';
 import { interceptExternalClick } from './external-links.mjs';
@@ -37,6 +38,9 @@ window.setObjectPageSize = pageSize => objectTable.setPageSize(pageSize);
 window.syncObjectSelectAll = () => syncObjectSelectAll();
 window.toggleSelectAll = box => toggleVisibleObjectSelection(box.checked);
 objectTable.render();
+const objectView = createObjectViewController();
+window.setObjectView = view => objectView.set(view);
+objectView.restore();
 
 const preferredTheme = (() => { try { return localStorage.getItem('s3webui-theme') || 'light'; } catch { return 'light'; } })();
 function applyTheme(theme) {

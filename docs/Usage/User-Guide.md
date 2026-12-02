@@ -31,6 +31,8 @@ Use **New folder** to create a virtual prefix. Removing a folder means deleting 
 
 JPEG, PNG, GIF, WebP, BMP and AVIF files show a thumbnail in the object listing. Hover over the thumbnail or the file name for a larger preview, and click the thumbnail, the file name or the preview button (eye) for the full view. Other files, including SVG, behave as before.
 
+Use the **List view** and **Card view** buttons next to the search box to switch layouts. Cards show a large picture area for each file; sorting, search, selection and file actions work the same, and the browser remembers your choice.
+
 Thumbnails and hover previews load the whole image from S3, so they are limited to files up to 5 MB (`THUMBNAIL_MAX_SIZE_MB`). Larger images can still be opened with the preview button. Administrators can switch thumbnails and hover previews off with **Show image thumbnails** under **Settings → Options**; this reduces S3 requests and traffic while browsing.
 
 ## Bucket settings

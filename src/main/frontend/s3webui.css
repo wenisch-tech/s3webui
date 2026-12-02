@@ -572,7 +572,7 @@
     @apply scale-105;
   }
   /* Once a listing has thumbnails, every file and folder icon gets the same slot so the names line up. */
-  #objectTableBody:has(.image-thumb) td:nth-child(2) > * > svg:first-child {
+  .data-table:not(.card-view) #objectTableBody:has(.image-thumb) td:nth-child(2) > * > svg:first-child {
     @apply mx-6 shrink-0;
   }
   /* Above the table and below dialogs; it never takes the pointer, so hovering cannot flicker. */
@@ -602,6 +602,81 @@
   }
   .image-name {
     @apply cursor-pointer hover:text-brand-700 hover:underline;
+  }
+  .view-switch {
+    @apply inline-flex shrink-0 gap-1 rounded-lg border border-slate-700/20 p-1;
+  }
+  .view-switch button {
+    @apply grid size-8 cursor-pointer place-items-center rounded-md text-slate-500 transition hover:bg-slate-800/5;
+  }
+  .view-switch button.active {
+    @apply bg-brand-500/10 text-brand-700;
+  }
+  .view-switch svg {
+    @apply size-4;
+  }
+  html[data-theme='dark'] .view-switch button.active {
+    @apply bg-brand-500/15 text-brand-400;
+  }
+  /* Card view: the header stays as a bar for "select all" and sorting, each row becomes a card. */
+  .data-table.card-view {
+    @apply block min-w-0;
+  }
+  .card-view thead,
+  .card-view tbody {
+    @apply block;
+  }
+  .card-view thead tr {
+    @apply flex flex-wrap items-center;
+  }
+  .card-view th:last-child {
+    @apply hidden;
+  }
+  .card-view tbody {
+    @apply grid gap-4 border-t p-4;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+  .card-view tbody tr {
+    @apply relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-700/15 shadow-sm hover:border-brand-500/50 hover:shadow-md;
+  }
+  .data-table.card-view td {
+    @apply block border-0 px-3 py-0;
+  }
+  .data-table.card-view td:first-child {
+    @apply absolute left-2 top-2 z-10 flex rounded-md bg-white/85 p-1.5 shadow-sm;
+  }
+  html[data-theme='dark'] .data-table.card-view td:first-child {
+    @apply bg-slate-900/85;
+  }
+  .data-table.card-view td:nth-child(2) {
+    @apply p-0;
+  }
+  .card-view td:nth-child(2) > * {
+    @apply flex w-full flex-col items-stretch gap-0;
+  }
+  /* The picture area: a thumbnail fills it, a file or folder icon sits in its middle. */
+  .card-view td:nth-child(2) > * > :first-child {
+    @apply aspect-[4/3] h-auto w-full shrink-0 bg-slate-700/5;
+  }
+  .card-view td:nth-child(2) > * > svg:first-child {
+    @apply p-14;
+    stroke-width: 1;
+  }
+  .card-view .image-thumb {
+    @apply rounded-none border-0 shadow-none;
+  }
+  .card-view td:nth-child(2) > * > :last-child {
+    @apply line-clamp-2 w-full break-all px-3 pt-2 font-medium;
+  }
+  .data-table.card-view td:nth-child(3),
+  .data-table.card-view td:nth-child(4) {
+    @apply text-xs text-slate-500;
+  }
+  .data-table.card-view td:last-child {
+    @apply mt-auto px-3 py-3;
+  }
+  .card-view td:last-child > div {
+    @apply flex-wrap;
   }
   .image-preview-full {
     @apply mx-auto block max-h-[calc(100dvh-13rem)] max-w-full object-contain;

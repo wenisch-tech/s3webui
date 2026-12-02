@@ -97,6 +97,26 @@
             <input id="searchSubfolders" type="checkbox" />
             Search subfolders
           </label>
+          <div class="view-switch" role="group" aria-label="Layout">
+            <button
+              type="button"
+              data-object-view="list"
+              onclick="setObjectView('list')"
+              title="List view"
+              aria-label="List view"
+            >
+              <i data-icon="list-bullet"></i>
+            </button>
+            <button
+              type="button"
+              data-object-view="cards"
+              onclick="setObjectView('cards')"
+              title="Card view"
+              aria-label="Card view"
+            >
+              <i data-icon="squares-2x2"></i>
+            </button>
+          </div>
           <button
             id="zipSelectedBtn"
             type="button"

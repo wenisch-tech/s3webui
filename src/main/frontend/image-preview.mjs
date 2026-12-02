@@ -126,6 +126,7 @@ export function enhanceImageRow(row, {
   const label = content.lastElementChild;
   label.className = `${label.className || ''} image-name`.trim();
   label.addEventListener('click', open);
+  label.title = fileName;
 
   if (!showsThumbnail(Number(objectSize), thumbnails)) return;
   const src = appUrl(previewPath(bucket, key));
