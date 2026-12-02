@@ -7,7 +7,8 @@ export const normalizeObjectView = view => (view === 'cards' ? 'cards' : 'list')
 
 export function createObjectViewController({ root = document, storage = () => globalThis.localStorage } = {}) {
   const apply = view => {
-    root.querySelector('.data-table')?.classList.toggle('card-view', view === 'cards');
+    // Only the file listing: other pages have tables too, and they always stay lists.
+    root.getElementById('objectTableBody')?.closest('table')?.classList.toggle('card-view', view === 'cards');
     root.querySelectorAll('[data-object-view]').forEach(button => {
       const active = button.dataset.objectView === view;
       button.classList.toggle('active', active);

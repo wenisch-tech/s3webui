@@ -10,7 +10,9 @@ function page() {
   const table = { classList: classes() };
   const buttons = ['list', 'cards'].map(view =>
     ({ dataset: { objectView: view }, classList: classes(), setAttribute(name, value) { this[name] = value; } }));
-  return { table, buttons, root: { querySelector: () => table, querySelectorAll: () => buttons } };
+  const body = { closest: () => table };
+  const root = { getElementById: id => (id === 'objectTableBody' ? body : null), querySelectorAll: () => buttons };
+  return { table, buttons, root };
 }
 
 test('anything but cards is the list view', () => {
@@ -29,6 +31,12 @@ test('the chosen view is applied and remembered', () => {
   const next = page();
   createObjectViewController({ root: next.root, storage }).restore();
   assert.ok(next.table.classList.set.has('card-view'));
+});
+
+test('pages without a file listing keep their tables as lists', () => {
+  const other = { classList: { toggle: () => assert.fail('another table was changed') } };
+  const root = { getElementById: () => null, querySelector: () => other, querySelectorAll: () => [] };
+  createObjectViewController({ root, storage: () => ({ getItem: () => 'cards' }) }).restore();
 });
 
 test('blocked storage still switches the view', () => {
