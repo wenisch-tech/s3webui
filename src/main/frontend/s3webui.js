@@ -277,7 +277,11 @@ function createBucketSearchResultRow(result) {
     const removeIcon = document.createElement('i');
     removeIcon.setAttribute('data-icon', 'trash');
     remove.appendChild(removeIcon);
-    actions.append(download, rename, remove);
+    // Search results offer no version history; the gap keeps the other actions in their columns.
+    const slot = document.createElement('span');
+    slot.className = 'action-slot';
+    slot.setAttribute('aria-hidden', 'true');
+    actions.append(download, slot, rename, remove);
     actionsCell.appendChild(actions);
   }
 

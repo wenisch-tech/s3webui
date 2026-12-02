@@ -161,7 +161,7 @@
             When switched off, users can only pick a key you have granted them. Sessions already
             running on their own credentials lose access at their next request.
           </p>
-          <div class="mt-5 border-t border-slate-700/15 pt-5">
+          <div class="mt-5 border-t border-line pt-5">
             <div class="mb-2 flex items-center gap-2">
               <input
                 class="form-check-input"
@@ -176,7 +176,7 @@
               currently assigned to them. Disabled by default. Individual keys can also opt in from their edit panel.
             </p>
           </div>
-          <div class="mt-5 border-t border-slate-700/15 pt-5">
+          <div class="mt-5 border-t border-line pt-5">
             <div class="mb-2 flex items-center gap-2">
               <input
                 class="form-check-input"
@@ -195,7 +195,7 @@
               administrators.
             </p>
           </div>
-          <div class="mt-5 border-t border-slate-700/15 pt-5">
+          <div class="mt-5 border-t border-line pt-5">
             <div class="mb-2 flex items-center gap-2">
               <input
                 class="form-check-input"
@@ -216,43 +216,55 @@
         <!-- ── About ───────────────────────────────────────────── -->
         <div class="admin-tab hidden" id="tab-about">
           <div class="about-hero">
-            <img th:src="@{/img/logo.png}" class="size-14" alt="" />
-            <div>
-              <h2 class="about-name">S3WEBUI</h2>
-              <p class="page-copy">
-                A focused workspace for your S3 storage. Open-source software made in Germany.
+            <img th:src="@{/img/logo.png}" class="size-14 shrink-0" alt="" />
+            <div class="min-w-0 flex-[1_1_18rem]">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="about-name">S3WEBUI</h2>
+                <a
+                  class="badge"
+                  th:href="${releasePageUrl}"
+                  th:text="'Version ' + ${appVersion}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Release notes"
+                >
+                  Version
+                </a>
+              </div>
+              <p class="page-copy">A focused workspace for your S3 storage. Made in Germany.</p>
+              <p class="about-support">
+                Open source and free of charge. A star on GitHub helps support the project.
               </p>
             </div>
             <a
-              class="badge ml-auto"
-              th:href="${releasePageUrl}"
-              th:text="'Version ' + ${appVersion}"
+              class="btn-secondary"
+              href="https://github.com/wenisch-tech/s3webui"
               target="_blank"
               rel="noopener noreferrer"
-              title="Release notes"
             >
-              Version
+              Star on GitHub
+              <i data-icon="arrow-top-right-on-square"></i>
             </a>
           </div>
+
           <dl class="about-list">
-            <div>
-              <dt><i data-icon="scale"></i>License</dt>
-              <dd>
-                <a th:href="${licensePageUrl}" target="_blank" rel="noopener noreferrer">
-                  GNU Affero General Public License v3
-                </a>
-                <span>Free to use, change and share. Changes to a hosted copy must be shared too.</span>
-              </dd>
-            </div>
             <div>
               <dt><i data-icon="book-open"></i>Documentation</dt>
               <dd>
                 <a
-                  href="https://github.com/wenisch-tech/s3webui/tree/main/docs"
+                  href="http://s3webui.wenisch.tech/"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   Installation, administration and usage guides
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt><i data-icon="clock"></i>Release notes</dt>
+              <dd>
+                <a th:href="${releasePageUrl}" target="_blank" rel="noopener noreferrer">
+                  What changed in each version
                 </a>
               </dd>
             </div>
@@ -282,11 +294,12 @@
               </dd>
             </div>
             <div>
-              <dt><i data-icon="clock"></i>Release notes</dt>
+              <dt><i data-icon="scale"></i>License</dt>
               <dd>
-                <a th:href="${releasePageUrl}" target="_blank" rel="noopener noreferrer">
-                  What changed in each version
+                <a th:href="${licensePageUrl}" target="_blank" rel="noopener noreferrer">
+                  GNU Affero General Public License v3
                 </a>
+                <span>Free to use, change and share. Changes to a hosted copy must be shared too.</span>
               </dd>
             </div>
             <div>
@@ -306,7 +319,7 @@
               <dt><i data-icon="users"></i>Developed by</dt>
               <dd>
                 <span class="about-credit">
-                  Jean-Fabian Wenisch and
+                  <a href="https://wenisch.tech" target="_blank" rel="noopener noreferrer">Jean-Fabian Wenisch</a> and
                   <a
                     href="https://github.com/wenisch-tech/s3webui/graphs/contributors"
                     target="_blank"

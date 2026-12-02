@@ -84,6 +84,9 @@ public class SecurityConfig {
                     auth.requestMatchers(
                             "/login", "/error",
                             "/webjars/**", "/css/**", "/js/**", "/img/**",
+                            // The sign-in page loads these. A blocked request would be saved and
+                            // replayed after login, downloading a font instead of opening the app.
+                            "/fonts/**",
                             // The bare path covers the aggregate health check; /** covers the
                             // liveness/readiness groups Kubernetes probes should use instead (a
                             // dependency hiccup then only pulls the pod out of rotation via readiness

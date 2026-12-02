@@ -14,6 +14,7 @@ import arrowUpRight from 'heroicons/24/outline/arrow-up-right.svg';
 import arrowUpTray from 'heroicons/24/outline/arrow-up-tray.svg';
 import arrowsRightLeft from 'heroicons/24/outline/arrows-right-left.svg';
 import arrowsUpDown from 'heroicons/24/outline/arrows-up-down.svg';
+import arrowTopRight from 'heroicons/24/outline/arrow-top-right-on-square.svg';
 import bookOpen from 'heroicons/24/outline/book-open.svg';
 import bars3 from 'heroicons/24/outline/bars-3.svg';
 import bugAnt from 'heroicons/24/outline/bug-ant.svg';
@@ -80,6 +81,7 @@ export const ICONS = {
   'arrows-up-down': arrowsUpDown,
   'bars-3': bars3,
   'book-open': bookOpen,
+  'arrow-top-right-on-square': arrowTopRight,
   'bug-ant': bugAnt,
   'calendar-days': calendarDays,
   'chart-pie': chartPie,

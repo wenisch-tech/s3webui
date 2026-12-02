@@ -61,7 +61,8 @@ class ContextPathIntegrationTest {
                 .andExpect(result -> assertThat(result.getResponse().getContentAsString())
                         .containsIgnoringWhitespaces(
                                 "<meta name=\"s3webui-base-path\" content=\"" + contextPath + "\"/>",
-                                "<link rel=\"icon\" type=\"image/png\" href=\"" + contextPath + "/img/logo.png\"/>"))
+                                "<link rel=\"icon\" type=\"image/png\" href=\"" + contextPath + "/img/logo.png\"/>",
+                                "href=\"" + contextPath + "/fonts/inter/InterVariable.woff2\""))
                 .andExpect(content().string(not(containsString("href=\"/img/logo.png\""))));
     }
 

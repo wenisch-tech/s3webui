@@ -13,6 +13,7 @@
   <meta name="s3webui-base-path" th:content="${basePath}" />
   <title th:text="${title} + ' · S3WEBUI'">S3WEBUI</title>
   <link rel="icon" type="image/png" th:href="@{/img/logo.png}" />
+  <link rel="preload" as="font" type="font/woff2" th:href="@{/fonts/inter/InterVariable.woff2}" crossorigin />
   <link rel="stylesheet" th:href="@{/css/s3webui.css}" />
 </head>
 
@@ -84,7 +85,7 @@
       </button>
     </div>
   </div>
-  <div class="border-t border-slate-700/15 px-4 py-2 sm:hidden" x-show="mobileOpen" x-cloak>
+  <div class="border-t border-line px-4 py-2 sm:hidden" x-show="mobileOpen" x-cloak>
     <div class="flex flex-wrap gap-1">
       <a th:classappend="${active == 'buckets'} ? ' active'" class="nav-link" th:href="@{/}">
         <i data-icon="archive-box"></i>
@@ -129,7 +130,6 @@
     <div class="modal-card max-w-2xl!">
       <div class="modal-header">
         <div>
-          <p class="eyebrow">Storage session</p>
           <h2 id="s3SessionTitle" class="modal-title">Choose an S3 key</h2>
         </div>
         <button
@@ -246,7 +246,6 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <p class="eyebrow">Assigned S3 key</p>
           <h2 id="s3RevealKeyTitle" class="modal-title">Key details</h2>
         </div>
         <button

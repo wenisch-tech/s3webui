@@ -295,7 +295,7 @@
                   </button>
                 </div>
 
-                <div id="iamInlineSection" class="mt-5 border-t border-slate-700/15 pt-4">
+                <div id="iamInlineSection" class="mt-5 border-t border-line pt-4">
                   <div class="mb-2 flex items-center justify-between gap-3">
                     <h3 class="field-label">Inline policies</h3>
                     <button
@@ -840,7 +840,7 @@
                 .map(
                   (
                     name,
-                  ) => `<div class="flex items-center justify-between border-b border-slate-700/10 py-1">
+                  ) => `<div class="flex items-center justify-between border-b border-line py-1">
                         <span class="font-mono text-sm">${iamEscape(name)}</span>
                         <button type="button" class="btn-icon text-bad-500" title="Remove member" aria-label="Remove ${iamEscape(name)} from group" data-name="${iamEscape(name)}" onclick="removeIamMember(this.getAttribute('data-name'))"><i data-icon="x-mark"></i></button>
                     </div>`,
@@ -1295,7 +1295,7 @@
                 .map(
                   (
                     policy,
-                  ) => `<div class="flex items-center justify-between border-b border-slate-700/10 py-1">
+                  ) => `<div class="flex items-center justify-between border-b border-line py-1">
                         <span class="text-sm">${iamEscape(policy.name)}${policy.name === accessName ? ' <span class="badge ml-1">Bucket access</span>' : ''}</span>
                         <button type="button" class="btn-icon text-bad-500" title="Detach" data-id="${iamEscape(policy.id)}" onclick="detachIamPolicy(this.getAttribute('data-id'))"><i data-icon="link-slash"></i></button>
                     </div>`,
@@ -1386,7 +1386,7 @@
                 .map(
                   (
                     key,
-                  ) => `<div class="flex items-center justify-between gap-3 border-b border-slate-700/10 py-1">
+                  ) => `<div class="flex items-center justify-between gap-3 border-b border-line py-1">
                         <span class="min-w-0 font-mono text-xs">${iamEscape(key.accessKeyId)}${key.primary ? ' <span class="badge">primary</span>' : ''}</span>
                         <span class="ml-auto text-sm text-slate-500">${iamEscape(key.status)}${key.createdAt ? ' · ' + iamEscape(iamDate(key.createdAt)) : ''}</span>
                         ${
@@ -1496,7 +1496,7 @@
                 .map(
                   (
                     policyName,
-                  ) => `<div class="flex items-center justify-between border-b border-slate-700/10 py-1">
+                  ) => `<div class="flex items-center justify-between border-b border-line py-1">
                         <span class="text-sm">${iamEscape(policyName)}${policyName === IAM_ACCESS_POLICY ? ' <span class="badge ml-1">Bucket access</span>' : ''}</span>
                         <button type="button" class="btn-icon" title="View or edit" data-name="${iamEscape(policyName)}" onclick="openIamInlinePolicyModal(this.getAttribute('data-name'))"><i data-icon="pencil"></i></button>
                     </div>`,

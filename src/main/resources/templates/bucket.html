@@ -294,6 +294,10 @@
                     >
                       <i data-icon="arrow-down-tray"></i>
                     </a>
+                    <!--/* Stand in for versions, rename and delete, so download stays in its column. */-->
+                    <span class="action-slot" aria-hidden="true"></span>
+                    <span class="action-slot" aria-hidden="true"></span>
+                    <span class="action-slot" aria-hidden="true"></span>
                   </div>
                   <div th:unless="${obj.directory}" class="flex gap-1">
                     <a
@@ -654,20 +658,20 @@
         <div class="modal-body">
           <div id="bucketVersioningError" class="alert alert-error mb-3 hidden"></div>
           <label class="flex items-center gap-2 mb-4">
-            <input type="checkbox" id="bucketVersioningEnabled" onchange="syncVersioningInputs()" />
+            <input type="checkbox" class="obj-check" id="bucketVersioningEnabled" onchange="syncVersioningInputs()" />
             <span>Enable versioning</span>
             <span id="bucketVersioningStatus" class="field-help"></span>
           </label>
           <label class="flex items-center gap-2 mb-2">
-            <input type="checkbox" id="bucketVersioningLimit" onchange="syncVersioningInputs()" />
+            <input type="checkbox" class="obj-check" id="bucketVersioningLimit" onchange="syncVersioningInputs()" />
             <span>Limit retained versions</span>
           </label>
           <div class="mb-2">
-            <label for="bucketVersioningMax">Versions to keep (noncurrent)</label>
+            <label class="field-label" for="bucketVersioningMax">Versions to keep (noncurrent)</label>
             <input id="bucketVersioningMax" type="number" min="1" value="3" class="input" />
           </div>
           <div class="mb-2">
-            <label for="bucketVersioningDays">Delete older versions after (days)</label>
+            <label class="field-label" for="bucketVersioningDays">Delete older versions after (days)</label>
             <input id="bucketVersioningDays" type="number" min="1" value="1" class="input" />
           </div>
           <p class="field-help">
