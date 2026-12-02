@@ -1,5 +1,6 @@
 package tech.wenisch.s3webui.controller;
 
+import tech.wenisch.s3webui.service.AppSettingsService;
 import tech.wenisch.s3webui.service.S3Service;
 import tech.wenisch.s3webui.service.S3ConnectionSettingsService;
 import tech.wenisch.s3webui.service.BucketVisibilityService;
@@ -7,6 +8,7 @@ import tech.wenisch.s3webui.service.GlobalSearchService;
 import tech.wenisch.s3webui.config.AuthenticationProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +25,10 @@ public class UiController {
     private final AuthenticationProperties authenticationProperties;
     private final GlobalSearchService globalSearchService;
     private final BucketVisibilityService bucketVisibilityService;
+    private final AppSettingsService appSettingsService;
+
+    @Value("${app.preview.thumbnail-max-size-mb:5}")
+    private int thumbnailMaxSizeMb;
 
     @GetMapping("/")
     public String buckets(Model model) {
@@ -48,6 +54,8 @@ public class UiController {
                          @RequestParam(required = false, defaultValue = "") String prefix,
                          @RequestParam(required = false, defaultValue = "") String highlight,
                          Model model) {
+        model.addAttribute("imageThumbnails", appSettingsService.areImageThumbnailsShown());
+        model.addAttribute("thumbnailMaxBytes", thumbnailMaxSizeMb * 1024L * 1024L);
         if (s3ConnectionSettingsService.isSelectionRequired()) {
             model.addAttribute("bucket", bucket);
             model.addAttribute("prefix", prefix);

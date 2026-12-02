@@ -107,7 +107,8 @@ public class AdminApiController {
         return new SettingsResponse(
                 appSettingsService.isUserSuppliedCredentialsAllowed(),
                 appSettingsService.areUsersAllowedToRevealKeys(),
-                appSettingsService.areUnbrowsableBucketsHidden());
+                appSettingsService.areUnbrowsableBucketsHidden(),
+                appSettingsService.areImageThumbnailsShown());
     }
 
     @PutMapping("/settings")
@@ -118,6 +119,9 @@ public class AdminApiController {
         if (request.hideUnbrowsableBuckets() != null) {
             appSettingsService.setUnbrowsableBucketsHidden(request.hideUnbrowsableBuckets());
             bucketVisibilityService.invalidate();
+        }
+        if (request.showImageThumbnails() != null) {
+            appSettingsService.setImageThumbnailsShown(request.showImageThumbnails());
         }
         return getSettings();
     }
@@ -234,6 +238,6 @@ public class AdminApiController {
     }
 
     public record SettingsResponse(Boolean allowUserSuppliedCredentials, Boolean allowUsersToRevealKeys,
-                                   Boolean hideUnbrowsableBuckets) {
+                                   Boolean hideUnbrowsableBuckets, Boolean showImageThumbnails) {
     }
 }

@@ -27,6 +27,12 @@ To copy or move data to a different S3 key, use **Migrate** from the bucket menu
 
 Use **New folder** to create a virtual prefix. Removing a folder means deleting its contents; S3 does not have physical folders.
 
+## Image previews
+
+JPEG, PNG, GIF, WebP, BMP and AVIF files show a thumbnail in the object listing. Hover over the thumbnail or the file name for a larger preview, and click the thumbnail, the file name or the preview button (eye) for the full view. Other files, including SVG, behave as before.
+
+Thumbnails and hover previews load the whole image from S3, so they are limited to files up to 5 MB (`THUMBNAIL_MAX_SIZE_MB`). Larger images can still be opened with the preview button. Administrators can switch thumbnails and hover previews off with **Show image thumbnails** under **Settings → Options**; this reduces S3 requests and traffic while browsing.
+
 ## Bucket settings
 
 Within a bucket, administrators and users with the underlying S3 permissions can open:

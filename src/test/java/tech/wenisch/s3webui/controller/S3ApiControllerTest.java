@@ -1,5 +1,11 @@
 package tech.wenisch.s3webui.controller;
 
+import org.springframework.mock.web.MockHttpServletResponse;
+import software.amazon.awssdk.core.ResponseInputStream;
+import software.amazon.awssdk.http.AbortableInputStream;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -44,6 +50,50 @@ class S3ApiControllerTest {
         controller.deleteObject("bucket-a", "folder/file.txt", null);
 
         verify(searchService).invalidate();
+    }
+
+    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0, 0, 0, 13, 1, 2, 3};
+
+    private MockHttpServletResponse preview(byte[] content, String ifNoneMatch) throws IOException {
+        S3Service s3Service = mock(S3Service.class);
+        when(s3Service.getObject("b", "a.png")).thenReturn(new ResponseInputStream<>(
+                GetObjectResponse.builder().eTag("\"v1\"").contentLength((long) content.length).build(),
+                AbortableInputStream.create(new ByteArrayInputStream(content))));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        new S3ApiController(s3Service, mock(AuditHistoryService.class), jsonMapper)
+                .previewObject("b", "a.png", ifNoneMatch, response);
+        return response;
+    }
+
+    @Test
+    void anImageIsPreviewedInlineWithItsDetectedType() throws IOException {
+        MockHttpServletResponse response = preview(PNG, null);
+
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(response.getContentType()).isEqualTo("image/png");
+        assertThat(response.getContentAsByteArray()).isEqualTo(PNG);
+        assertThat(response.getHeader("Content-Disposition")).isEqualTo("inline");
+        assertThat(response.getHeader("Content-Security-Policy")).contains("sandbox");
+        assertThat(response.getHeader("Cache-Control")).isEqualTo("private, no-cache");
+        assertThat(response.getHeader("ETag")).isEqualTo("\"v1\"");
+    }
+
+    @Test
+    void contentThatIsNotARasterImageIsNeverServedInline() throws IOException {
+        for (String content : List.of("<html><script>alert(1)</script>", "<svg xmlns='http://www.w3.org/2000/svg'/>", "")) {
+            MockHttpServletResponse response = preview(content.getBytes(StandardCharsets.UTF_8), null);
+
+            assertThat(response.getStatus()).isEqualTo(415);
+            assertThat(response.getContentAsByteArray()).isEmpty();
+        }
+    }
+
+    @Test
+    void anUnchangedImageIsNotSentAgain() throws IOException {
+        MockHttpServletResponse response = preview(PNG, "\"v1\"");
+
+        assertThat(response.getStatus()).isEqualTo(304);
+        assertThat(response.getContentAsByteArray()).isEmpty();
     }
 
     @Test
