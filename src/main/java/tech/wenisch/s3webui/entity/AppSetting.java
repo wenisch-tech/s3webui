@@ -24,6 +24,9 @@ public class AppSetting {
     public static final String ALLOW_USERS_TO_REVEAL_KEYS = "allowUsersToRevealKeys";
     public static final String HIDE_UNBROWSABLE_BUCKETS = "hideUnbrowsableBuckets";
 
+    /** Whether the object listing loads thumbnails of image objects on its own. */
+    public static final String SHOW_IMAGE_THUMBNAILS = "showImageThumbnails";
+
     @Id
     @Column(name = "setting_key")
     private String settingKey;

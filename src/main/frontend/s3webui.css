@@ -562,6 +562,50 @@
   .modal-body {
     @apply min-h-0 overflow-y-auto overscroll-contain p-4;
   }
+  .image-thumb {
+    @apply size-18 shrink-0 cursor-zoom-in overflow-hidden rounded-lg border border-slate-700/15 bg-slate-700/5 shadow-sm transition hover:border-brand-500 hover:shadow-md;
+  }
+  .image-thumb img {
+    @apply size-full object-cover transition duration-200;
+  }
+  .image-thumb:hover img {
+    @apply scale-105;
+  }
+  /* Once a listing has thumbnails, every file and folder icon gets the same slot so the names line up. */
+  #objectTableBody:has(.image-thumb) td:nth-child(2) > * > svg:first-child {
+    @apply mx-6 shrink-0;
+  }
+  /* Above the table and below dialogs; it never takes the pointer, so hovering cannot flicker. */
+  .image-hover {
+    @apply pointer-events-none invisible fixed left-0 top-0 z-40 flex w-max scale-95 flex-col overflow-hidden rounded-xl border border-slate-700/20 bg-white opacity-0 shadow-2xl;
+  }
+  .image-hover.is-visible {
+    @apply visible scale-100 opacity-100;
+    transition: opacity .15s ease-out, scale .15s ease-out;
+  }
+  .image-hover img {
+    @apply mx-auto block min-h-24 min-w-56 object-contain p-2;
+    max-width: min(30rem, 45vw);
+    max-height: min(26rem, 65vh);
+  }
+  .image-hover-caption {
+    @apply flex w-0 min-w-full flex-col border-t px-3 py-2 text-xs text-slate-500;
+  }
+  .image-hover-caption strong {
+    @apply truncate text-sm font-medium text-slate-950;
+  }
+  html[data-theme='dark'] .image-hover {
+    @apply border-slate-700 bg-slate-900;
+  }
+  html[data-theme='dark'] .image-hover-caption strong {
+    @apply text-slate-100;
+  }
+  .image-name {
+    @apply cursor-pointer hover:text-brand-700 hover:underline;
+  }
+  .image-preview-full {
+    @apply mx-auto block max-h-[calc(100dvh-13rem)] max-w-full object-contain;
+  }
   .dropdown-menu {
     @apply absolute right-0 z-20 mt-2 w-40 rounded-lg border border-slate-700/20 bg-white p-1 shadow-xl;
   }

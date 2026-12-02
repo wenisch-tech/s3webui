@@ -11,6 +11,7 @@ import tech.wenisch.s3webui.model.S3ObjectDto;
 import tech.wenisch.s3webui.service.AuditHistoryService;
 import tech.wenisch.s3webui.service.BucketVisibilityService;
 import tech.wenisch.s3webui.service.GlobalSearchService;
+import tech.wenisch.s3webui.service.ImageTypes;
 import tech.wenisch.s3webui.service.S3Service;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -234,6 +235,51 @@ public class S3ApiController {
                 response.setContentLengthLong(meta.contentLength());
             }
             s3Stream.transferTo(response.getOutputStream());
+        }
+    }
+
+    /**
+     * Serves a raster image inline for thumbnails and the preview dialog. Browsers revalidate on every use, so
+     * the selected S3 key is checked each time and an unchanged image is not transferred again.
+     */
+    @GetMapping("/buckets/{bucket}/objects/preview")
+    public void previewObject(
+            @PathVariable String bucket,
+            @RequestParam String key,
+            @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch,
+            HttpServletResponse response) throws IOException {
+        try (ResponseInputStream<GetObjectResponse> s3Stream = s3Service.getObject(bucket, key)) {
+            GetObjectResponse meta = s3Stream.response();
+            String etag = meta.eTag();
+            if (etag != null && etag.equals(ifNoneMatch)) {
+                setPreviewCacheHeaders(response, etag);
+                response.setStatus(HttpServletResponse.SC_NOT_MODIFIED);
+                s3Stream.abort(); // closing alone would read the rest of the object first
+                return;
+            }
+            byte[] header = s3Stream.readNBytes(ImageTypes.HEADER_LENGTH);
+            String contentType = ImageTypes.detect(header).orElse(null);
+            if (contentType == null) {
+                response.setStatus(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE);
+                s3Stream.abort();
+                return;
+            }
+            setPreviewCacheHeaders(response, etag);
+            response.setContentType(contentType);
+            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "inline");
+            response.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+            if (meta.contentLength() != null) {
+                response.setContentLengthLong(meta.contentLength());
+            }
+            response.getOutputStream().write(header);
+            s3Stream.transferTo(response.getOutputStream());
+        }
+    }
+
+    private static void setPreviewCacheHeaders(HttpServletResponse response, String etag) {
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "private, no-cache");
+        if (etag != null) {
+            response.setHeader(HttpHeaders.ETAG, etag);
         }
     }
 

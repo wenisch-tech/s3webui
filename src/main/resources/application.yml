@@ -41,6 +41,9 @@ app:
   encryption-key: ${APP_ENCRYPTION_KEY:}
   # save keys users type in as stored S3 keys (the desktop edition turns this on)
   auto-store-keys: ${AUTOSTOREKEYS:false}
+  preview:
+    # larger images keep the file icon in the object listing; they can still be opened on click
+    thumbnail-max-size-mb: ${THUMBNAIL_MAX_SIZE_MB:5}
   # server-side migrations between S3 keys
   migration:
     max-concurrent-jobs: ${MIGRATION_MAX_CONCURRENT_JOBS:2}

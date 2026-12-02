@@ -50,6 +50,7 @@ docker run -d -p 8080:8080 \
 | `IAM_ENABLED` | Shows storage-backend IAM management | `true` |
 | `DISABLE_AUTHENTICATION` | Makes all visitors administrators | `false` |
 | `AUTOSTOREKEYS` | Saves S3 keys that a user types in as stored keys, so they appear in the key picker next time. Needs **Users may use their own credentials** to be on. The desktop edition turns it on | `false` |
+| `THUMBNAIL_MAX_SIZE_MB` | Largest image that gets a thumbnail and hover preview in the object listing. Switch thumbnails off under **Settings → Options** | `5` |
 
 ## Migration settings
 

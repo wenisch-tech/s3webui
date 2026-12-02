@@ -762,6 +762,44 @@
       </div>
     </div>
     <div
+      id="imagePreviewModal"
+      class="modal-backdrop hidden"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="imagePreviewTitle"
+    >
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 class="modal-title min-w-0">
+            <i data-icon="eye"></i>
+            <span id="imagePreviewTitle" class="break-all">Preview</span>
+          </h2>
+          <button
+            class="btn-icon"
+            onclick="closeDialog('imagePreviewModal')"
+            aria-label="Close"
+            data-autofocus
+          >
+            <i data-icon="x-mark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="imagePreviewError" class="alert alert-error hidden">
+            This file cannot be shown as an image.
+          </div>
+          <img id="imagePreviewImage" class="image-preview-full" alt="" />
+        </div>
+        <div class="modal-footer">
+          <a id="imagePreviewDownload" class="btn-primary ml-auto" href="#">
+            <i data-icon="arrow-down-tray"></i>
+            Download
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div
       id="versionsModal"
       class="modal-backdrop hidden"
       aria-hidden="true"
@@ -852,6 +890,10 @@
       window.PREFIX = /*[[${prefix}]]*/ '';
       window.HIGHLIGHT_OBJECT_KEY = /*[[${highlight}]]*/ '';
       window.IS_ADMIN = /*[[${isAdmin}]]*/ false;
+      window.IMAGE_THUMBNAILS = {
+        enabled: /*[[${imageThumbnails}]]*/ false,
+        maxBytes: /*[[${thumbnailMaxBytes}]]*/ 0,
+      };
     </script>
     <div th:replace="~{fragments/shell :: scripts}"></div>
     <script>

@@ -7,6 +7,7 @@ import { principalDisplayName } from './grant-editor.mjs';
 import { createObjectTableController, syncObjectSelectAll,
   toggleVisibleObjectSelection } from './object-sort.mjs';
 import { appUrl } from './url.js';
+import { createHoverPreview, enhanceImageRow, previewPath } from './image-preview.mjs';
 import { interceptDownloadClick, startDownload } from './download.mjs';
 import { interceptExternalClick } from './external-links.mjs';
 import { globalSearchPagePath, globalSearchResultPath } from './global-search.mjs';
@@ -229,8 +230,49 @@ function createBucketSearchResultRow(result) {
   }
 
   row.append(selectionCell, nameCell, sizeCell, modifiedCell, actionsCell);
+  enhanceObjectRow(row);
   return row;
 }
+
+let imageHover = null;
+
+function openImagePreview(key) {
+  const image = document.getElementById('imagePreviewImage');
+  const error = document.getElementById('imagePreviewError');
+  document.getElementById('imagePreviewTitle').textContent = key.slice(key.lastIndexOf('/') + 1);
+  document.getElementById('imagePreviewDownload').href =
+    appUrl(`/api/buckets/${encodeURIComponent(window.BUCKET)}/objects/download?${new URLSearchParams({ key })}`);
+  error.classList.add('hidden');
+  image.classList.remove('hidden');
+  image.onerror = () => { image.classList.add('hidden'); error.classList.remove('hidden'); };
+  image.alt = key;
+  image.src = appUrl(previewPath(window.BUCKET, key));
+  openDialog('imagePreviewModal');
+}
+
+function enhanceObjectRow(row) {
+  if (!window.BUCKET || !document.getElementById('imagePreviewModal')) return;
+  imageHover ??= createHoverPreview();
+  enhanceImageRow(row, {
+    bucket: window.BUCKET,
+    thumbnails: window.IMAGE_THUMBNAILS,
+    openPreview: openImagePreview,
+    hover: imageHover,
+    appUrl,
+    onRestore: renderIcons
+  });
+}
+
+function initImagePreviews() {
+  const body = document.getElementById('objectTableBody');
+  if (!body) return;
+  [...body.rows].forEach(enhanceObjectRow);
+  renderIcons();
+  // Drop the picture on close; removing the attribute (unlike src='') raises no error event.
+  document.getElementById('imagePreviewModal')?.addEventListener('s3webui:dialogclosed',
+    () => document.getElementById('imagePreviewImage').removeAttribute('src'));
+}
+document.addEventListener('DOMContentLoaded', initImagePreviews);
 
 function initBucketSubfolderSearch() {
   const input = document.getElementById('objectSearch');

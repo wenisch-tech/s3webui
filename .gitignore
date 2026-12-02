@@ -19,7 +19,7 @@ node_modules/
 *.trace.db
 .agents/*
 skills-lock.json
-
+.ada/*
 # Documentation site (Docusaurus)
 /docs-site/node_modules/
 /docs-site/build*/

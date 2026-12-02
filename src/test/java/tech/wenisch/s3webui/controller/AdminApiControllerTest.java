@@ -160,7 +160,32 @@ class AdminApiControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.allowUserSuppliedCredentials").value(true))
                 .andExpect(jsonPath("$.allowUsersToRevealKeys").value(false))
-                .andExpect(jsonPath("$.hideUnbrowsableBuckets").value(false));
+                .andExpect(jsonPath("$.hideUnbrowsableBuckets").value(false))
+                .andExpect(jsonPath("$.showImageThumbnails").value(true));
+    }
+
+    @Test
+    @WithMockUser(username = "admin@s3webui.local", roles = "ADMIN")
+    void imageThumbnailsCanBeSwitchedOffAndStayOff() throws Exception {
+        String settings = "\"allowUserSuppliedCredentials\": true, \"allowUsersToRevealKeys\": false";
+        try {
+            mockMvc.perform(put("/api/admin/settings").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{" + settings + ", \"showImageThumbnails\": false}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.showImageThumbnails").value(false));
+
+            // A request without the flag keeps the stored value.
+            mockMvc.perform(put("/api/admin/settings").with(csrf())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{" + settings + "}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.showImageThumbnails").value(false));
+        } finally {
+            mockMvc.perform(put("/api/admin/settings").with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{" + settings + ", \"showImageThumbnails\": true}"));
+        }
     }
 
     @Test

@@ -46,6 +46,16 @@ public class AppSettingsService {
     }
 
     @Transactional(readOnly = true)
+    public boolean areImageThumbnailsShown() {
+        return getBoolean(AppSetting.SHOW_IMAGE_THUMBNAILS, true);
+    }
+
+    @Transactional
+    public void setImageThumbnailsShown(boolean shown) {
+        setValue(AppSetting.SHOW_IMAGE_THUMBNAILS, Boolean.toString(shown));
+    }
+
+    @Transactional(readOnly = true)
     public boolean getBoolean(String key, boolean defaultValue) {
         return settingRepository.findById(key)
                 .map(AppSetting::getSettingValue)
