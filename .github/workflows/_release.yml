@@ -173,7 +173,14 @@ jobs:
 
             ## Signature & Attestation
             This image was signed using [Sigstore Cosign](https://docs.sigstore.dev/cosign/overview/) with keyless signing via GitHub Actions OIDC.
-            A [SLSA provenance attestation](https://slsa.dev/provenance) is attached and visible under the package's **Attestations** tab.
+            A signed [SLSA provenance attestation](https://slsa.dev/provenance) and a signed SBOM (SPDX) are stored with the image.
+
+            **Verify provenance and SBOM:**
+            ```bash
+            gh attestation verify oci://${{ inputs.image }}@${{ inputs.digest }} --repo ${{ github.repository }}
+            gh attestation verify oci://${{ inputs.image }}@${{ inputs.digest }} --repo ${{ github.repository }} \
+              --predicate-type https://spdx.dev/Document/v2.3
+            ```
 
             **Verify image signature:**
             ```bash

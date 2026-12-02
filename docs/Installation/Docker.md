@@ -84,14 +84,14 @@ With Compose, run `docker compose pull && docker compose up -d`.
 
 ## Image metadata and verification
 
-The image carries [OCI labels and annotations](https://github.com/opencontainers/image-spec/blob/main/annotations.md): title, description, version, source commit, licence, documentation and the base image it was built on. Read them with:
+The image carries [OCI labels and annotations](https://github.com/opencontainers/image-spec/blob/main/annotations.md): title, description, version, source commit, licence, documentation and the base image it was built on. It also has a signature, build provenance and a software bill of materials (SBOM). Read the labels with:
 
 ```bash
 docker pull ghcr.io/wenisch-tech/s3webui:latest
 docker image inspect ghcr.io/wenisch-tech/s3webui:latest --format '{{json .Config.Labels}}'
 ```
 
-Labels are only claims: anyone can build an image with the same ones. To confirm that an image was built by this project, verify its signature and provenance.
+Labels are only claims: anyone can build an image with the same ones. To confirm that an image was built by this project, verify its signature and attestations.
 
 **Signature** ([cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 3 or newer), signed without a long-lived key by the release workflow on `main`:
 
@@ -107,14 +107,30 @@ cosign verify ghcr.io/wenisch-tech/s3webui:latest \
 gh attestation verify oci://ghcr.io/wenisch-tech/s3webui:latest --repo wenisch-tech/s3webui
 ```
 
+**SBOM** (SPDX 2.3): the operating system and Java packages in the `linux/amd64` image, signed like the provenance. This verifies it and saves it as a file:
+
+```bash
+gh attestation verify oci://ghcr.io/wenisch-tech/s3webui:latest --repo wenisch-tech/s3webui \
+  --predicate-type https://spdx.dev/Document/v2.3 \
+  --format json --jq '.[0].verificationResult.statement.predicate' > sbom.spdx.json
+```
+
+Releases up to 1.15.0 have no SBOM, and their provenance is held by GitHub only, not in the registry.
+
 In deployments, verify and then use the digest (`ghcr.io/wenisch-tech/s3webui@sha256:...`) printed by these commands, because a tag can move.
 
 ### Copying to Harbor or Artifactory
 
-The signature is stored next to the image as an OCI referrer. Harbor shows it from version 2.15 and Artifactory from 7.133. A plain `docker pull` and `docker push` leaves it behind, and some replication setups do too. Copy the image together with its signature using [ORAS](https://oras.land/) instead:
+The signature, provenance and SBOM are stored next to the image as OCI referrers. Harbor shows signatures in this format from version 2.15 and Artifactory from 7.133. A plain `docker pull` and `docker push` leaves it behind, and some replication setups do too. Copy the image together with them using [ORAS](https://oras.land/) instead:
 
 ```bash
 oras cp -r ghcr.io/wenisch-tech/s3webui:latest registry.example.com/tools/s3webui:latest
+```
+
+To check the provenance of the copy against what was copied with it, add `--bundle-from-oci`:
+
+```bash
+gh attestation verify oci://registry.example.com/tools/s3webui:latest --repo wenisch-tech/s3webui --bundle-from-oci
 ```
 
 ## Next steps

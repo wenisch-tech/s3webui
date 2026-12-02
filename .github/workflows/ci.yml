@@ -86,6 +86,7 @@ jobs:
       issues: write
       id-token: write
       attestations: write
+      artifact-metadata: write
     uses: ./.github/workflows/_docker.yml
     with:
       version: ${{ needs.versioning.outputs.version }}
