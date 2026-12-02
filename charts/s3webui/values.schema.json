@@ -163,6 +163,48 @@
                 }
             }
         },
+        "metrics": {
+            "type": "object",
+            "properties": {
+                "bucketUsage": {
+                    "type": "boolean"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "scanIntervalMinutes": {
+                    "type": "integer"
+                },
+                "serviceMonitor": {
+                    "type": "object",
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean"
+                        },
+                        "interval": {
+                            "type": "string"
+                        },
+                        "labels": {
+                            "type": "object"
+                        },
+                        "scrapeTimeout": {
+                            "type": "string"
+                        },
+                        "tokenSecret": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "nameOverride": {
             "type": "string"
         },
@@ -345,61 +387,11 @@
         "tolerations": {
             "type": "array"
         },
-        "metrics": {
-            "type": "object",
-            "properties": {
-                "bucketUsage": {
-                    "type": "boolean"
-                },
-                "enabled": {
-                    "type": "boolean"
-                },
-                "scanIntervalMinutes": {
-                    "type": "integer",
-                    "minimum": 1
-                },
-                "serviceMonitor": {
-                    "type": "object",
-                    "properties": {
-                        "enabled": {
-                            "type": "boolean"
-                        },
-                        "interval": {
-                            "type": "string"
-                        },
-                        "labels": {
-                            "type": "object"
-                        },
-                        "scrapeTimeout": {
-                            "type": "string"
-                        },
-                        "tokenSecret": {
-                            "type": "object",
-                            "properties": {
-                                "key": {
-                                    "type": "string"
-                                },
-                                "name": {
-                                    "type": "string"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "trustedCertificates": {
             "type": "object",
-            "additionalProperties": false,
             "properties": {
                 "certificates": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "patternProperties": {
-                        "^[-._a-zA-Z0-9]+\\.(crt|pem|cer)$": {
-                            "type": "string"
-                        }
-                    }
+                    "type": "object"
                 },
                 "existingSecret": {
                     "type": "string"

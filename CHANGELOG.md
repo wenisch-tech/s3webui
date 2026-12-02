@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.15.0 - 2026-12-02
+
+## [1.15.0](https://github.com/wenisch-tech/s3webui/compare/v1.14.0...v1.15.0) (2026-12-02)
+
+
+### Features
+
+* added improved drag & drop support ([258ae6f](https://github.com/wenisch-tech/s3webui/commit/258ae6fe33b2578d7dd03f97d8c9eac587232de2))
+* Added support for configuring/adding trusted certificated to chain ([757f0b5](https://github.com/wenisch-tech/s3webui/commit/757f0b563a09b3e4c87b57ef8fe00182e70d78ed))
+* initial commit introducing prometheus metrics ([ee81670](https://github.com/wenisch-tech/s3webui/commit/ee816705cbbce3a5131c57840c2065cc5ab7bb0e))
+
+
+### Bug Fixes
+
+* cleanup upload close dialog better indicating status (succesful, partly failed, failed) ([0559266](https://github.com/wenisch-tech/s3webui/commit/0559266a216e8a692d0d8754680181faeb2c5d3d))
+* fixed problem card-view affecting admin panels ([04d0166](https://github.com/wenisch-tech/s3webui/commit/04d01664613af600bb081871a793be8fbda67148))
+* fixed several minor  topics, espcially regarding dialogs and related action handling ([2f1bf9c](https://github.com/wenisch-tech/s3webui/commit/2f1bf9c88e06c5f7f95bcd17780d77402f2e5c95))
+* several minor UI improvements cleaning up components ([e73ffcc](https://github.com/wenisch-tech/s3webui/commit/e73ffcc0e4fd02021ae4e57b93e2e4049dc44843))
+
+
+### Documentation
+
+* Added additional labels and annotations  to docker image ([29ac7d8](https://github.com/wenisch-tech/s3webui/commit/29ac7d858caf511da18aff4ce06bacfe5fa88ba3))
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.15.0
+
+
 ## v1.14.0 - 2026-12-02
 
 ## [1.14.0](https://github.com/wenisch-tech/s3webui/compare/v1.13.3...v1.14.0) (2026-12-02)
