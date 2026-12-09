@@ -22,12 +22,12 @@
         <java.version>17</java.version>
         <!-- desktop launcher needs JavaFX; only compiled with -Pdesktop -->
         <desktop.exclude>tech/wenisch/s3webui/desktop/**</desktop.exclude>
-        <aws-sdk.version>2.60.0</aws-sdk.version>
+        <aws-sdk.version>2.60.2</aws-sdk.version>
         <!-- Boot 4.1.1 still manages 11.0.24, which carries several CVEs (incl. CVE-2026-65182,
              a security constraint bypass) fixed in 11.0.25. Override until Boot's BOM catches up. -->
-        <tomcat.version>11.0.29</tomcat.version>
+        <tomcat.version>11.0.30</tomcat.version>
         <!-- Boot 4.1.2 manages Netty 4.2.19.Final; override to the newer 4.2.20.Final. -->
-        <netty.version>4.2.20.Final</netty.version>
+        <netty.version>4.2.22.Final</netty.version>
         <!-- Boot 4.1.2 still manages Thymeleaf 3.1.5, affected by SSTI sandbox bypasses
              (e.g. CVE-2026-41901); 3.1.6+ carries further fixes. Override until Boot's BOM catches up. -->
         <thymeleaf.version>3.1.7.RELEASE</thymeleaf.version>
