@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.15.5 - 2026-12-11
+
+### [1.15.5](https://github.com/wenisch-tech/s3webui/compare/v1.15.4...v1.15.5) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** keep layout-elk at 0.2.3 (v1 needs mermaid 12, docusaurus pins 11) ([cd6e5c6](https://github.com/wenisch-tech/s3webui/commit/cd6e5c6d3ccc6d710ecb4a4ed204cd59d3b86786))
+* **deps:** sync package-lock.json with tailwindcss 4.3.5 ([e516290](https://github.com/wenisch-tech/s3webui/commit/e516290f6ebe6b51c6c6bb70ad8a5c93c9ab647f))
+* **deps:** update aws-java-sdk-v2 monorepo to v2.60.4 ([25c29f6](https://github.com/wenisch-tech/s3webui/commit/25c29f68786ee0f064140decdc691d0af5356ccd))
+* **deps:** update dependency @fontsource/jetbrains-mono to v5.3.1 ([e7c7f4e](https://github.com/wenisch-tech/s3webui/commit/e7c7f4e0d1b61993ef24ed6fb96d5016e8daa16e))
+* **deps:** update dependency @mermaid-js/layout-elk to v1 ([0abb25b](https://github.com/wenisch-tech/s3webui/commit/0abb25b5dc07e44cabbb9fa6be586c4ae18d6b1d))
+* **deps:** update non-major dependencies ([2c2197d](https://github.com/wenisch-tech/s3webui/commit/2c2197d0730f6f31ec90fe21c324e8f171ea1f7d))
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.15.5
+
+
 ## v1.15.4 - 2026-12-11
 
 ### [1.15.4](https://github.com/wenisch-tech/s3webui/compare/v1.15.3...v1.15.4) (2026-12-11)
