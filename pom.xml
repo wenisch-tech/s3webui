@@ -35,6 +35,10 @@
         <!-- Boot 4.1.1 manages Jackson 3.1.5; override until its BOM includes 3.1.6. -->
         <jackson-bom.version>3.1.8</jackson-bom.version>
         <postgresql.version>42.7.15</postgresql.version>
+        <!-- Boot 4.2.0 manages Hibernate ORM 7.4.15 / Validator 9.1.6; override to newest stable releases
+             for CVE fixes until Boot's BOM catches up. -->
+        <hibernate.version>7.4.18.Final</hibernate.version>
+        <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
     </properties>
 
     <dependencies>
