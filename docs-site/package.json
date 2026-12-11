@@ -12,7 +12,7 @@
     "@docusaurus/preset-classic": "3.10.2",
     "@docusaurus/theme-mermaid": "3.10.2",
     "@easyops-cn/docusaurus-search-local": "0.55.3",
-    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.1",
     "@mermaid-js/layout-elk": "0.1.9",
     "docusaurus-plugin-image-zoom": "3.0.1",
     "react": "19.3.1",
