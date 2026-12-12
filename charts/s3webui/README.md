@@ -232,7 +232,7 @@ grants under **Settings → S3 keys** before making a generated key available to
 By default, S3 Web UI requires a local or OIDC sign-in. Set `env.DISABLE_AUTHENTICATION` to
 `"true"` only when a trusted network boundary protects the application: every visitor becomes a
 virtual administrator, local user management is unavailable, and OIDC configuration is ignored.
-IAM management remains available. See the [sign-in guide](https://s3webui.wenisch.tech/Administration/Authentication/) for
+IAM management remains available. See the [sign-in guide](https://wenisch.tech/solutions/s3webui/docs/Administration/Authentication/) for
 the local, OIDC, and disabled-authentication modes.
 
 | Parameter | Description | Default | Required |
@@ -371,7 +371,7 @@ secrets:
 | `metrics.serviceMonitor.tokenSecret.name` | Secret with the token, if it is not in `secrets.METRICS_TOKEN` | `""` |
 
 The metric list and a Grafana dashboard are described in the
-[monitoring guide](https://s3webui.wenisch.tech/Administration/Monitoring).
+[monitoring guide](https://wenisch.tech/solutions/s3webui/docs/Administration/Monitoring/).
 
 ## Trusted certificates
 

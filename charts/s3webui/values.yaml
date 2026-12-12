@@ -114,7 +114,7 @@ env:
   # SERVER_SERVLET_SESSION_COOKIE_SAME_SITE: "None"
   # SERVER_SERVLET_SESSION_COOKIE_SECURE: "true"
   # Multi-provider example. Full Keycloak and Authelia setups:
-  # https://s3webui.wenisch.tech/Administration/OIDC-Examples/
+  # https://wenisch.tech/solutions/s3webui/docs/Administration/OIDC-Examples/
   # OIDC_PROVIDERS_0_NAME: "Company SSO"
   # The registration ID is only a label, but it ends the redirect URI you register at the provider:
   #   https://<your-host>/login/oauth2/code/<registration-id>
