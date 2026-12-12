@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.15.7 - 2026-12-12
+
+### [1.15.7](https://github.com/wenisch-tech/s3webui/compare/v1.15.6...v1.15.7) (2026-12-12)
+
+
+### Bug Fixes
+
+* point documentation and website links to the wenisch.tech solution pages ([f1a12f0](https://github.com/wenisch-tech/s3webui/commit/f1a12f0677a866edc4b6bffe65e99ac5073ec658))
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.15.7
+
+
 ## v1.15.6 - 2026-12-12
 
 ### [1.15.6](https://github.com/wenisch-tech/s3webui/compare/v1.15.5...v1.15.6) (2026-12-12)
