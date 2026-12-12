@@ -51,3 +51,37 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  stasimo:
+    # Same docs on wenisch.tech/solutions/s3webui/docs/ (Stasimo - Static Site Mount plugin).
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - name: Install
+        working-directory: docs-site
+        run: npm ci
+      - name: Build for wenisch.tech
+        working-directory: docs-site
+        env:
+          DOCS_URL: ${{ secrets.WP_URL }}
+          DOCS_BASE_URL: /solutions/s3webui/docs/
+        run: npm run build
+      - name: Deploy to wenisch.tech
+        uses: wenisch-tech/stasimo-deploy-action@v1
+        with:
+          url: ${{ secrets.WP_URL }}
+          user: ${{ secrets.WP_USER }}
+          app-password: ${{ secrets.WP_APP_PASSWORD }}
+          mount: s3webui
+          path: docs-site/build
+          prefix: solutions/s3webui/docs
+          preset: docusaurus
+          trusted: 'true'
+          header-offset: '61'
+          host-theme-key: wenisch-theme
