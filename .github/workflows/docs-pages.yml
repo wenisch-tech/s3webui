@@ -69,13 +69,13 @@ jobs:
       - name: Build for wenisch.tech
         working-directory: docs-site
         env:
-          DOCS_URL: ${{ vars.WP_URL }}
+          DOCS_URL: ${{ secrets.WP_URL }}
           DOCS_BASE_URL: /solutions/s3webui/docs/
         run: npm run build
       - name: Deploy to wenisch.tech
         uses: wenisch-tech/stasimo-deploy-action@v1
         with:
-          url: ${{ vars.WP_URL }}
+          url: ${{ secrets.WP_URL }}
           user: ${{ secrets.WP_USER }}
           app-password: ${{ secrets.WP_APP_PASSWORD }}
           mount: s3webui
