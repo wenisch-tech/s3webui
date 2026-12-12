@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.15.6 - 2026-12-12
+
+### [1.15.6](https://github.com/wenisch-tech/s3webui/compare/v1.15.5...v1.15.6) (2026-12-12)
+
+
+### Continuous Integration
+
+* deploy docs to wenisch.tech with the Stasimo deploy action ([#85](https://github.com/wenisch-tech/s3webui/issues/85)) ([54b0ff9](https://github.com/wenisch-tech/s3webui/commit/54b0ff947b278d2e2fd4bc3bfca16ffef07fdfec))
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.15.6
+
+
 ## v1.15.5 - 2026-12-11
 
 ### [1.15.5](https://github.com/wenisch-tech/s3webui/compare/v1.15.4...v1.15.5) (2026-12-11)
