@@ -74,8 +74,8 @@ jobs:
             echo 'list<<METADATA'
             echo 'org.opencontainers.image.title=S3 Web UI'
             echo 'org.opencontainers.image.description=Web interface for S3-compatible object storage: browse, upload, migrate and manage buckets, access policies and IAM.'
-            echo 'org.opencontainers.image.url=https://s3webui.wenisch.tech'
-            echo 'org.opencontainers.image.documentation=https://s3webui.wenisch.tech/Installation/Docker'
+            echo 'org.opencontainers.image.url=https://wenisch.tech/solutions/s3webui/'
+            echo 'org.opencontainers.image.documentation=https://wenisch.tech/solutions/s3webui/docs/Installation/Docker/'
             echo 'org.opencontainers.image.source=https://github.com/wenisch-tech/s3webui'
             echo 'org.opencontainers.image.authors=Jean-Fabian Wenisch (https://wenisch.tech)'
             echo 'org.opencontainers.image.vendor=wenisch.tech'
@@ -85,7 +85,7 @@ jobs:
             echo 'org.opencontainers.image.created=${{ steps.build_meta.outputs.date }}'
             echo 'org.opencontainers.image.base.name=cgr.dev/chainguard/jre:latest'
             echo 'org.opencontainers.image.base.digest=${{ steps.base.outputs.digest }}'
-            echo 'tech.wenisch.image.verify=https://s3webui.wenisch.tech/Installation/Docker#image-metadata-and-verification'
+            echo 'tech.wenisch.image.verify=https://wenisch.tech/solutions/s3webui/docs/Installation/Docker/#image-metadata-and-verification'
             echo 'METADATA'
           } >> "$GITHUB_OUTPUT"
 

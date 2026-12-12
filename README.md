@@ -4,7 +4,7 @@
 
 [![GitHub Release](https://img.shields.io/github/v/release/wenisch-tech/s3webui?logo=github)](https://github.com/wenisch-tech/s3webui/releases)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPLv3-blue.svg)](LICENSE)
-[![Documentation](https://img.shields.io/badge/docs-s3webui.wenisch.tech-079bb8?logo=docusaurus&logoColor=white)](https://s3webui.wenisch.tech/)
+[![Documentation](https://img.shields.io/badge/docs-wenisch.tech-079bb8?logo=docusaurus&logoColor=white)](https://wenisch.tech/solutions/s3webui/docs/)
 [![Helm chart](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwenisch-tech%2Fs3webui%2Fmain%2Fcharts%2Fs3webui%2FChart.yaml&query=%24.version&label=helm%20chart&logo=helm&logoColor=white&color=0f1689)](https://artifacthub.io/packages/helm/jfwenisch/s3webui)
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/jfwenisch)](https://artifacthub.io/packages/helm/jfwenisch/s3webui)
 [![Container](https://img.shields.io/badge/container-ghcr.io-blue?logo=github)](https://github.com/wenisch-tech/s3webui/pkgs/container/s3webui)
@@ -38,7 +38,7 @@ A modern, clean graphical web interface for S3-compatible object storage, with l
 
 ## Documentation
 
-The extended documentation is published at **<https://s3webui.wenisch.tech/>** (source in [docs/](docs/README.md)):
+The extended documentation is published at **<https://wenisch.tech/solutions/s3webui/docs/>** (source in [docs/](docs/README.md)):
 
 - [Installation](docs/Installation/README.md)
 - [Usage](docs/Usage/README.md)

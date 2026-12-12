@@ -27,7 +27,7 @@
       "type": "link",
       "icon": "doc",
       "targetBlank": true,
-      "url": "https://s3webui.wenisch.tech/Administration/Monitoring"
+      "url": "https://wenisch.tech/solutions/s3webui/docs/Administration/Monitoring/"
     }
   ],
   "templating": {
