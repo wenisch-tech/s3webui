@@ -17,6 +17,20 @@ The key button in the top bar shows the storage connection for the current brows
 - The search field in a bucket filters the current path as you type. Enable **Search subfolders** when the desired item may be below the current prefix.
 - The global search control searches every bucket available to the active key. It shows top suggestions and a paginated result page. Its per-session catalogue is cached for five minutes; use refresh when you need a new listing immediately.
 
+## Use the keyboard
+
+On the bucket overview and inside a bucket you can move through the list without a mouse.
+
+| Key | Does |
+|---|---|
+| **↓** / **↑** | Moves to the next or previous bucket, folder or file. With nothing focused, goes to the first one. |
+| **←** / **→** | Moves sideways in card view. |
+| **Home** / **End** | Goes to the first or last item on the page. |
+| **Enter** | Opens the bucket or folder. On an image or Parquet file, opens the preview. |
+| **Tab** | Reaches the other controls of the item, such as its checkbox and actions. |
+
+In the bucket's search field, **↓** jumps to the first result. While you type in a search field or a dialog is open, the other keys keep their usual meaning.
+
 ## Upload, download, and organise
 
 Select **Upload** in a bucket to add one or more files. The dialog accepts drag and drop. Large files continue as multipart uploads through S3 Web UI and show progress, transfer rate, and an ETA.

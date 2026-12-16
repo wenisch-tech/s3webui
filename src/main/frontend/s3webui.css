@@ -474,6 +474,14 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: 1.25rem;
   }
+  /* Marks the whole row the keyboard is on, not only the focused name. */
+  #objectTableBody tr:focus-within,
+  #bucketTableBody tr:focus-within {
+    @apply bg-brand-500/10;
+  }
+  .bucket-card:has(.bucket-name:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
   .bucket-card {
     @apply relative flex min-w-0 flex-col rounded-xl border border-line bg-white shadow-sm transition;
   }
