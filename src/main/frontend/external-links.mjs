@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // In the desktop edition links to other sites must open in the default browser, not inside the
 // app window. `desktopBridge` is only there in that edition; elsewhere nothing changes.
 

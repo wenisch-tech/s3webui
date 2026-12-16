@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // The visual half of the permission editor: one row per bucket (identity policies) or per
 // principal (bucket policies), each with toggle chips for List / Read / Write / Delete and a
 // separate "Full control" chip. Holds only grants; the policy document is assembled elsewhere.

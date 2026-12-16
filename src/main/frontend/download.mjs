@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Object and ZIP downloads are plain navigations that the server answers with
 // "Content-Disposition: attachment". The desktop edition's embedded browser cannot save those
 // itself, so it exposes a `desktopBridge` that saves the file through a native dialog.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Connects the Parquet reader library to the range endpoint.
 
 import { cachedAsyncBuffer, parquetMetadataAsync, parquetReadObjects } from 'hyparquet';

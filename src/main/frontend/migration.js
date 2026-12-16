@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Migration: a Total-Commander style dialog (source left, destination right) that starts a
 // server-side copy between two S3 keys, and a widget in the bottom-right corner that follows the
 // running jobs. The copy itself runs on the server, so closing the tab does not stop it.

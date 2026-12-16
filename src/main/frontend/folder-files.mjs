@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Turns what was dropped or chosen into { file, path } items, where path is relative to the upload
 // destination and keeps the folders the file was in.
 

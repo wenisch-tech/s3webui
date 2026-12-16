@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Thumbnails, hover preview and the large view for image objects in the object listing. The images
 // come from the server's preview endpoint, which only serves formats it recognises by content.
 

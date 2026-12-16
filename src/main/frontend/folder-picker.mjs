@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Choosing a destination folder for Move and Copy by browsing, with typing left for new folders.
 
 export const cleanPath = path => String(path || '').split('/').map(part => part.trim()).filter(Boolean).join('/');

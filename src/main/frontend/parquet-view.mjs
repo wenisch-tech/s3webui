@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // The "inspect" dialog for Parquet objects: a page of rows, schema with statistics, and file facts.
 // Everything from the file is untrusted and only ever set as text.
 

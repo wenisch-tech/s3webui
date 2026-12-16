@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Pure logic behind the migration dialog and the progress widget. Nothing here touches the DOM or
 // the network directly, so it can be unit tested with injected fetch/timer functions.
 import { formatObjectSize } from './bucket-search.mjs';

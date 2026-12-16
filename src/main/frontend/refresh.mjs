@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Re-reads the current page and swaps in its <main>, so a change shows without a full reload.
 
 const signature = element => element && (element.id

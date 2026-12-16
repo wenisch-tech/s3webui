@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // One way to write dates everywhere: ISO order, in the browser's time zone.
 
 const pad = value => String(value).padStart(2, '0');

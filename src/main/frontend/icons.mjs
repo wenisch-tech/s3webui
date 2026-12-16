@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Heroicons (outline, 24px) rendered inline. Markup anywhere in the app asks for an icon with
 // <i data-icon="name"></i>; renderIcons() swaps each placeholder for the matching SVG.
 // Only the icons listed here are bundled, so add the file to this map to use a new one.

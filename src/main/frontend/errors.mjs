@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Turns a failed request into a sentence that names the problem and, where there is one, the way out.
 
 const NOT_ALLOWED = 'The S3 key in use is not allowed to do this. Switch keys, or ask an administrator for access.';

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Reads real Parquet files, written in memory, through the same code the dialog uses.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

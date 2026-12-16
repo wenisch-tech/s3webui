@@ -17,6 +17,23 @@
     <packaging>jar</packaging>
     <name>s3webui</name>
     <description>Graphical web interface for S3 object storage</description>
+    <url>https://github.com/wenisch-tech/s3webui</url>
+
+    <licenses>
+        <license>
+            <name>AGPL-3.0-only</name>
+            <url>https://www.gnu.org/licenses/agpl-3.0.html</url>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <name>Jean-Fabian Wenisch</name>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git:https://github.com/wenisch-tech/s3webui.git</connection>
+        <url>https://github.com/wenisch-tech/s3webui</url>
+    </scm>
 
     <properties>
         <java.version>17</java.version>

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Preview of text and PDF objects. Text is read through the range endpoint, only as far as it is
 // shown. Everything from a file is untrusted and only ever set as text.
 

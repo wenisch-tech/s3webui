@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Arrow-key navigation through the bucket overview and the object listing. It moves real focus, so
 // screen readers follow, and leaves Enter on links (buckets, folders) to the browser.
 

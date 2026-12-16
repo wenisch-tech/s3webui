@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Runs {@code worker(item, index)} for every item, at most {@code limit} at a time, starting them in
  * order. The worker handles its own errors.

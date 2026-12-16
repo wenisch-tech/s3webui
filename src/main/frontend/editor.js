@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Minimal JSON code editor used by the bucket-policy and CORS dialogs.
 import { EditorView, basicSetup } from 'codemirror';
 import { Compartment, Transaction } from '@codemirror/state';

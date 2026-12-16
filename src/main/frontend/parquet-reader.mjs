@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Library-independent parts of the Parquet inspection: fetching byte ranges and turning the file's
 // footer metadata into what the dialog shows. Metadata field names follow the Parquet specification.
 

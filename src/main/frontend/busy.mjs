@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Marks the button that started a request until the server answers, and ignores clicks on it meanwhile.
 
 export function createBusyTracker({ schedule = callback => setTimeout(callback, 0) } = {}) {

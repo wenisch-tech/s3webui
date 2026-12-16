@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 import { appUrl } from './url.js';
 import { createFileDrop, destinationLabel } from './file-drop.mjs';
 import { summarizeUpload } from './upload-result.mjs';

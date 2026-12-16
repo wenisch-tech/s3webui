@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // List or card layout of the object listing. Cards are the same table rows restyled with CSS, so
 // sorting, filtering, paging, selection and row actions behave identically in both.
 

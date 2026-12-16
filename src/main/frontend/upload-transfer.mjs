@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Sends one file to the server, as a single request or in parts, and can be stopped part-way.
 
 export const PART_SIZE = 5 * 1024 * 1024;

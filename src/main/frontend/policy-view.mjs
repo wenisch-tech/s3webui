@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // A policy document editor with two interchangeable views: the visual grant editor and the raw
 // JSON editor. The JSON text is the single source of truth - every visual edit is written straight
 // through to it - so switching views at any moment never loses work. When the text has errors the

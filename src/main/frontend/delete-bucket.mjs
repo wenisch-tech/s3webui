@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Deleting a bucket asks for its name, so the wrong row or tab cannot cost anyone their data.
 
 export const nameMatches = (typed, name) => Boolean(name) && typed.trim() === name;

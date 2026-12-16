@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Translates between IAM-style policy documents and the simple "who may do what on which bucket"
 // grants the visual permission editor shows. Pure functions only, so the round-trip rules can be
 // unit-tested without a browser.

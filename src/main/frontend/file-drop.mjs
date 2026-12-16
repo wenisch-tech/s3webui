@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+// SPDX-License-Identifier: AGPL-3.0-only
 // Dragging files over the window: shows where they can be dropped and hands them to the upload dialog.
 // Targets are bucket cards and rows on the dashboard, and folder rows inside a bucket. Browsers only
 // report a drag once it has entered the window.
