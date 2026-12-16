@@ -53,6 +53,12 @@ The line above the buttons summarises the migration, for example *3 selected ite
 
 Tick **Delete source after copy (move)** to turn the migration into a move. Each source object is deleted only after it has arrived in the target, or was found there with the same size. Objects that fail to copy are never deleted from the source.
 
+### Buckets with the same name
+
+Two keys on one endpoint can each have their own bucket with the same name, for example with Ceph tenants. The migration therefore looks for every file in the target bucket with the target key, and copies it if it is not there.
+
+One limit applies to moves: if a file is found under the same endpoint, bucket name and path, it could be the source file itself (two users who share a bucket). The source is then kept, also with **Overwrite**. Check the target and delete the source files yourself.
+
 ## Follow the progress
 
 After you select **Start migration**, the progress widget opens in the bottom-right corner. It stays visible on every page, including after you reload or come back later.
@@ -110,7 +116,7 @@ A migration is stored in the application database, together with the ids of the 
 ## Requirements and limits
 
 - The source must be a **stored key** or the built-in key. Credentials you typed in for a single session cannot be used, because a migration has to be able to resume without you. Ask an administrator to add the key, or enable *auto-store keys*.
-- Source and target may be on the same endpoint, but the target cannot be inside the folder you are migrating, because that would copy it into itself.
+- Source and target may be on the same endpoint, but the target cannot be inside the folder you are migrating in a bucket of the same name, because that could copy it into itself. With two different keys, the same paths are allowed.
 - Several migrations can run at the same time. By default two run in parallel and the others wait as *Queued*.
 - A migration creates the target bucket if needed, but it does not copy bucket settings such as policies, CORS rules, versioning or lifecycle rules. Configure those on the new bucket afterwards. See [Bucket configuration](Bucket-Configuration.md).
 

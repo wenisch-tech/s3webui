@@ -275,6 +275,60 @@ class MigrationServiceTest {
         verify(source, never()).deleteObject(any(DeleteObjectRequest.class));
     }
 
+    // ── Same bucket name under two keys (Ceph tenants) ─────────────────────
+
+    private MigrationJob sameNamedBuckets(ConflictPolicy policy, boolean deleteSource) {
+        when(access.resolveForBackground("2")).thenReturn(new ResolvedCredential(
+                "2", "Other tenant", "ak2", "sk2", sourceCredential.endpointUrl(), "us-east-1", false));
+        MigrationJob job = job("", List.of(), "", policy, deleteSource);
+        job.setTargetBucket(job.getSourceBucket());
+        return job;
+    }
+
+    private void existsInSameNamedBucket(String key) {
+        org.mockito.Mockito.doReturn(HeadObjectResponse.builder().contentLength(5L).lastModified(OLD).build())
+                .when(target).headObject(HeadObjectRequest.builder().bucket("source-bucket").key(key).build());
+    }
+
+    @Test
+    void copiesIntoASameNamedBucketOfAnotherKeyWhenTheFileIsNotThere() {
+        sourceObjects.put("a.txt", "hello".getBytes());
+
+        MigrationJobView view = runJob(sameNamedBuckets(ConflictPolicy.SKIP, true));
+
+        assertEquals(1, view.copiedObjects());
+        assertEquals(0, view.skippedObjects());
+        verify(target).putObject(any(PutObjectRequest.class), any(RequestBody.class));
+        verify(source).deleteObject(any(DeleteObjectRequest.class));
+    }
+
+    @Test
+    void aFileFoundUnderTheSameNamesIsNeverDeletedFromTheSource() {
+        sourceObjects.put("a.txt", "hello".getBytes());
+        existsInSameNamedBucket("a.txt");
+
+        MigrationJobView skipped = runJob(sameNamedBuckets(ConflictPolicy.SKIP, true));
+        MigrationJobView overwritten = runJob(sameNamedBuckets(ConflictPolicy.OVERWRITE, true));
+
+        assertEquals(1, skipped.skippedObjects());
+        assertEquals(1, overwritten.copiedObjects());
+        verify(source, never()).deleteObject(any(DeleteObjectRequest.class));
+    }
+
+    @Test
+    void submitAllowsTheSamePathsInASameNamedBucketOfAnotherKey() {
+        Authentication alice = user("alice@example.com");
+        when(access.resolve(alice, "1")).thenReturn(sourceCredential);
+        when(access.resolve(alice, "2")).thenReturn(new ResolvedCredential(
+                "2", "Other tenant", "ak2", "sk2", sourceCredential.endpointUrl(), "us-east-1", false));
+
+        service.submit(command("1", "src", "", List.of(), "2", "src", ""), alice);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                service.submit(command("1", "src", "", List.of(), "2", "src", "copy"), alice));
+        service.shutdown();
+    }
+
     // ── Deleting the source ────────────────────────────────────────────────
 
     @Test

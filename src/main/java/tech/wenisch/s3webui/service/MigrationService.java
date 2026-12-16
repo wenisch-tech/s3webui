@@ -315,8 +315,10 @@ public class MigrationService {
             }
             ResolvedCredential source = credentialAccessService.resolveForBackground(job.getSourceCredentialId());
             ResolvedCredential target = credentialAccessService.resolveForBackground(job.getTargetCredentialId());
-            running.sameStore = source.endpointUrl().equalsIgnoreCase(target.endpointUrl())
+            // The same names do not prove the same bucket: on Ceph every tenant has its own namespace.
+            running.sameNames = source.endpointUrl().equalsIgnoreCase(target.endpointUrl())
                     && job.getSourceBucket().equals(job.getTargetBucket());
+            running.sameAccessKey = source.accessKey().equals(target.accessKey());
 
             try (S3Client sourceClient = clientFactory.apply(settings(source));
                  S3Client targetClient = clientFactory.apply(settings(target))) {
@@ -400,7 +402,10 @@ public class MigrationService {
             String targetKey = job.getTargetPrefix() + relative;
             running.currentKey = found.key();
 
-            if (targetKey.isEmpty() || (running.sameStore && found.key().equals(targetKey))) {
+            // With one access key, equal names are certainly the source object itself. With two keys it
+            // may or may not be, so the target is looked at like any other.
+            boolean samePath = running.sameNames && found.key().equals(targetKey);
+            if (targetKey.isEmpty() || (samePath && running.sameAccessKey)) {
                 running.skipped.incrementAndGet();
                 return;
             }
@@ -408,6 +413,9 @@ public class MigrationService {
             HeadObjectResponse existing = headOrNull(target, job.getTargetBucket(), targetKey);
             boolean identical = false;
             boolean skip = false;
+            // What is found under the same names may be the source itself, which a move must not delete.
+            // Nothing found there proves that the two are different buckets.
+            boolean mayDeleteSource = job.isDeleteSource() && !(samePath && existing != null);
             if (existing != null) {
                 boolean sameSize = existing.contentLength() != null && existing.contentLength() == found.size();
                 // S3 servers report whole seconds, so compare against the job's start rounded down too.
@@ -426,7 +434,7 @@ public class MigrationService {
 
             if (skip) {
                 running.skipped.incrementAndGet();
-                if (identical && job.isDeleteSource()) {
+                if (identical && mayDeleteSource) {
                     deleteSource(running, source, found.key());
                 }
                 return;
@@ -434,7 +442,7 @@ public class MigrationService {
 
             transfer(running, source, target, found, targetKey, counted);
             running.copied.incrementAndGet();
-            if (job.isDeleteSource()) {
+            if (mayDeleteSource) {
                 deleteSource(running, source, found.key());
             }
         } catch (CancelledException e) {
@@ -661,9 +669,11 @@ public class MigrationService {
     private void rejectTargetInsideSource(ResolvedCredential source, ResolvedCredential target,
                                           String sourceBucket, String targetBucket,
                                           String sourcePrefix, String targetPrefix, List<String> keys) {
-        boolean sameStore = source.endpointUrl().equalsIgnoreCase(target.endpointUrl())
+        boolean sameNames = source.endpointUrl().equalsIgnoreCase(target.endpointUrl())
                 && sourceBucket.equals(targetBucket);
-        if (!sameStore) {
+        // Two keys writing to the same paths cannot run into a loop, even if they share the bucket.
+        boolean samePaths = targetPrefix.equals(sourcePrefix) && !source.accessKey().equals(target.accessKey());
+        if (!sameNames || samePaths) {
             return;
         }
         Collection<String> roots = keys.isEmpty() ? List.of(sourcePrefix)
@@ -777,7 +787,8 @@ public class MigrationService {
         private final List<String> errors = new ArrayList<>();
         volatile String currentKey;
         volatile boolean cancelRequested;
-        volatile boolean sameStore;
+        volatile boolean sameNames;
+        volatile boolean sameAccessKey;
         private volatile long lastFlushMillis;
 
         RunningJob(MigrationJob job) {
