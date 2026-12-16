@@ -27,6 +27,7 @@ On the bucket overview and inside a bucket you can move through the list without
 | **←** / **→** | Moves sideways in card view. |
 | **Home** / **End** | Goes to the first or last item on the page. |
 | **Enter** | Opens the bucket or folder. On a file that can be previewed or inspected, opens it. |
+| **Backspace** | Goes back up: to the parent folder, or from a bucket to the bucket overview. |
 | **Tab** | Reaches the other controls of the item, such as its checkbox and actions. |
 
 In the bucket's search field, **↓** jumps to the first result. While you type in a search field or a dialog is open, the other keys keep their usual meaning.

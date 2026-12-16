@@ -10,7 +10,7 @@ import { createObjectTableController, syncObjectSelectAll,
   toggleVisibleObjectSelection } from './object-sort.mjs';
 import { appUrl } from './url.js';
 import { createDialogs } from './dialogs.mjs';
-import { createKeyboardNav } from './keyboard-nav.mjs';
+import { createKeyboardNav, parentPath } from './keyboard-nav.mjs';
 import { describeDateTime, formatDate, formatDateTime, localizeTimes } from './dates.mjs';
 import { createObjectViewController } from './object-view.mjs';
 import { createHoverPreview, enhanceImageRow, previewPath } from './image-preview.mjs';
@@ -125,7 +125,13 @@ window.confirmAction = async options => {
   return confirmed;
 };
 document.addEventListener('keydown', dialogs.keydown);
-document.addEventListener('keydown', createKeyboardNav());
+document.addEventListener('keydown', createKeyboardNav({
+  goUp: () => {
+    const path = parentPath(window.BUCKET, window.PREFIX);
+    if (path) location.assign(appUrl(path));
+    return Boolean(path);
+  },
+}));
 document.addEventListener('click', event => { if (event.target.classList.contains('modal-backdrop') && event.target.dataset.static !== 'true') closeDialog(event.target.id); });
 
 window.formatDate = formatDate;

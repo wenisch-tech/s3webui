@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextIndex } from '../../main/frontend/keyboard-nav.mjs';
+import { nextIndex, parentPath } from '../../main/frontend/keyboard-nav.mjs';
 
 const list = [0, 1, 2].map(row => ({ top: row * 40, left: 0 }));
 // Two full lines of three cards and one card on the third.
@@ -24,4 +24,11 @@ test('a grid moves by column and by card', () => {
   assert.equal(nextIndex(grid, 5, 'ArrowDown'), 6);
   assert.equal(nextIndex(grid, 2, 'ArrowRight'), 3);
   assert.equal(nextIndex(grid, 3, 'ArrowLeft'), 2);
+});
+
+test('going up leads to the parent folder, then to the overview', () => {
+  assert.equal(parentPath('b', 'a/c d/'), '/buckets/b?prefix=a%2F');
+  assert.equal(parentPath('b', 'a/'), '/buckets/b');
+  assert.equal(parentPath('b', ''), '/');
+  assert.equal(parentPath(undefined), null);
 });

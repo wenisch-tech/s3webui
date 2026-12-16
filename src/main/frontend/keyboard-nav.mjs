@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
 // SPDX-License-Identifier: AGPL-3.0-only
 // Arrow-key navigation through the bucket overview and the object listing. It moves real focus, so
-// screen readers follow, and leaves Enter on links (buckets, folders) to the browser.
+// screen readers follow, and leaves Enter on links (buckets, folders) to the browser. Backspace is the
+// way back out.
 
 const KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']);
 // Where keys already mean something else: typing, choosing a value, an open menu.
@@ -35,6 +36,14 @@ export function nextIndex(boxes, current, key) {
   return best;
 }
 
+/** The page one level up: the parent folder, or the overview from a bucket's root. */
+export function parentPath(bucket, prefix = '') {
+  if (!bucket) return null;
+  if (!prefix) return '/';
+  const parent = prefix.replace(/[^/]*\/?$/, '');
+  return `/buckets/${encodeURIComponent(bucket)}${parent ? `?${new URLSearchParams({ prefix: parent })}` : ''}`;
+}
+
 const ITEMS = '#bucketCardsView .bucket-card, #bucketTableBody tr, #objectTableBody tr';
 
 /** The element of a bucket or object that takes the focus: its link, or else its name. */
@@ -42,7 +51,7 @@ const target = item => item.querySelector('a.bucket-name')
   ?? item.querySelector('td a:not(.btn-icon)')
   ?? item.cells?.[1]?.firstElementChild?.lastElementChild;
 
-export function createKeyboardNav({ doc = document } = {}) {
+export function createKeyboardNav({ doc = document, goUp = () => {} } = {}) {
   // Rows filtered out, on another page or in the hidden view have no box.
   const items = () => [...doc.querySelectorAll(ITEMS)].filter(item => item.getClientRects().length);
 
@@ -66,6 +75,12 @@ export function createKeyboardNav({ doc = document } = {}) {
       return;
     }
     if (active.matches(BUSY) || active.closest('[role="menu"]')) return;
+
+    // Before looking for items: an empty folder must be left the same way. Held down, it goes one level.
+    if (event.key === 'Backspace') {
+      if (!event.repeat && goUp()) event.preventDefault();
+      return;
+    }
 
     const list = items();
     if (!list.length) return;
