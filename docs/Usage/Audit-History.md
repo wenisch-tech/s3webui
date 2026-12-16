@@ -28,6 +28,8 @@ The history records changes made through S3 Web UI. Failed audited operations re
 | `COPY`, `MOVE` | copying and moving objects |
 | `MIGRATE` | migrations to another S3 key |
 
+An upload of several files is one `CREATE` entry. It names the folder the files went into and counts how many were uploaded and how many failed, with the first failure. The single file names are not kept.
+
 **Reading data is not recorded.** Downloads (including ZIP downloads), image previews and [Parquet inspection](User-Guide.md#inspect-parquet-files) leave no entry. To find out who read an object, use the access logs of your storage service. These show the S3 key that was used, not the S3 Web UI user.
 
 It is not a storage-backend audit log. Changes made with another S3 client, the AWS console, a provider CLI, or a provider-specific administration console do not appear here.

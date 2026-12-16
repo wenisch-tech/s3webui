@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createFileDrop, destinationLabel, droppedFiles, resolveTarget } from '../../main/frontend/file-drop.mjs';
+import { createFileDrop, destinationLabel, resolveTarget } from '../../main/frontend/file-drop.mjs';
 
 const classes = () => {
   const set = new Set();
@@ -37,7 +37,7 @@ function setup({ page = { bucket: 'photos', prefix: 'a/' }, mode = 'page' } = {}
     onDrop: (target, files) => drops.push({ target, files }),
     notify: message => notices.push(message)
   });
-  const fire = (type, target = element(), { types = ['Files'], items, files = ['f'] } = {}) => {
+  const fire = (type, target = element(), { types = ['Files'], items, files = [{ name: 'f' }] } = {}) => {
     const event = {
       target, relatedTarget: null, prevented: false,
       preventDefault() { this.prevented = true; },
@@ -60,7 +60,7 @@ test('a drop goes to the bucket or folder under the pointer, else the current fo
   assert.equal(destinationLabel({ bucket: 'photos', prefix: 'a/b' }), 'photos/a/b/');
 });
 
-test('dragging highlights the target and dropping hands over the files', () => {
+test('dragging highlights the target and dropping hands over the files', async () => {
   const ui = setup();
   const row = folderRow('a/b/');
   const over = ui.fire('dragover', row);
@@ -71,7 +71,9 @@ test('dragging highlights the target and dropping hands over the files', () => {
   assert.equal(ui.hint.textContent, 'Upload to photos/a/b/');
 
   ui.fire('drop', row);
-  assert.deepEqual(ui.drops, [{ target: { bucket: 'photos', prefix: 'a/b/' }, files: ['f'] }]);
+
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(ui.drops, [{ target: { bucket: 'photos', prefix: 'a/b/' }, files: [{ file: { name: 'f' }, path: 'f' }] }]);
   assert.ok(!ui.body.classList.set.has('is-dragging-files'));
   assert.ok(!row.classList.set.has('drop-target'));
 });
@@ -85,50 +87,44 @@ test('leaving the window removes the indication', () => {
   assert.ok(!row.classList.set.has('drop-target'));
 });
 
-test('beside the buckets on the dashboard nothing is accepted', () => {
+test('beside the buckets on the dashboard nothing is accepted', async () => {
   const ui = setup({ page: {} });
   const over = ui.fire('dragover');
   assert.ok(over.prevented);
   assert.equal(over.dataTransfer.dropEffect, 'none');
   assert.equal(ui.hint.textContent, 'Drop onto a bucket');
   assert.ok(ui.fire('drop').prevented);
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(ui.drops.length, 0);
 });
 
-test('text drags and drags that began on the page are ignored', () => {
+test('text drags and drags that began on the page are ignored', async () => {
   const ui = setup();
   assert.ok(!ui.fire('dragover', element(), { types: ['text/plain'] }).prevented);
   ui.fire('dragstart');
   assert.ok(!ui.fire('dragover').prevented);
   ui.fire('drop');
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(ui.drops.length, 0);
   ui.fire('dragend');
   assert.ok(ui.fire('dragover').prevented);
 });
 
-test('the upload dialog takes more files; other dialogs and running uploads refuse them', () => {
+test('the upload dialog takes more files; other dialogs and running uploads refuse them', async () => {
   const ui = setup({ mode: 'dialog' });
   ui.fire('dragover');
   assert.ok(ui.zone.classList.set.has('dragover'));
   assert.ok(!ui.body.classList.set.has('is-dragging-files'));
   ui.fire('drop');
-  assert.deepEqual(ui.drops, [{ target: null, files: ['f'] }]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(ui.drops, [{ target: null, files: [{ file: { name: 'f' }, path: 'f' }] }]);
 
   for (const mode of ['blocked', 'uploading']) {
     ui.control.mode = mode;
     assert.ok(ui.fire('drop').prevented);
+    await new Promise(resolve => setImmediate(resolve));
   }
   assert.equal(ui.drops.length, 1);
   assert.equal(ui.notices.length, 2);
 });
 
-test('dropped folders are skipped with a notice', () => {
-  const item = (directory, file) =>
-    ({ kind: 'file', webkitGetAsEntry: () => ({ isDirectory: directory }), getAsFile: () => file });
-  const items = [item(true, 'dir'), item(false, 'a.txt')];
-  assert.deepEqual(droppedFiles({ items }), { files: ['a.txt'], folders: 1 });
-  const ui = setup();
-  ui.fire('drop', element(), { items });
-  assert.deepEqual(ui.drops[0].files, ['a.txt']);
-  assert.equal(ui.notices.length, 1);
-});

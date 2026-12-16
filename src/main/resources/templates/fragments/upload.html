@@ -30,8 +30,10 @@
           >
             <i data-icon="cloud-arrow-up" class="mx-auto"></i>
             <p class="mt-3 text-sm text-slate-500">
-              Drag files here, or
+              Drag files or folders here, or
               <button type="button" class="link-button font-semibold" onclick="document.getElementById('fileInput').click()">browse</button>
+              or
+              <button type="button" class="link-button font-semibold" onclick="document.getElementById('folderInput').click()">browse folder</button>
               .
             </p>
             <input
@@ -41,6 +43,7 @@
               multiple
               onchange="handleFileSelect(this)"
             />
+            <input id="folderInput" class="hidden" type="file" webkitdirectory onchange="handleFileSelect(this)" />
           </div>
           <div id="uploadSummary" class="upload-summary hidden">
             <span><strong id="uploadCount">0 files</strong> <span id="uploadTotal"></span></span>

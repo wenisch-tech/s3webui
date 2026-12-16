@@ -105,7 +105,7 @@ a real deployment.
 -  **Text and PDF preview** — look into logs, JSON, CSV, YAML, Markdown and other text files (first 1 MB) and open PDFs in the browser's viewer
 -  **Parquet inspection** — open `.parquet` objects to page through rows, pick columns and see schema, column statistics and file facts; only the needed byte ranges are transferred
 -  **Prometheus metrics** — optional endpoint with storage usage per bucket, S3 key health and application activity, plus a ready-made Grafana dashboard ([docs](docs/Administration/Monitoring.md))
--  **Drag and drop upload** — drop files anywhere on a bucket page, onto a folder, or onto a bucket on the dashboard
+-  **Drag and drop upload** — drop files or whole folders anywhere on a bucket page, onto a folder, or onto a bucket on the dashboard
 -  **Folder download** — download any folder, or a multi-selection of files and folders, as a ZIP (streamed, up to 10,000 objects)
 -  **Create buckets** — create new buckets directly from the UI
 -  **Migration** — copy or move whole buckets, folders or files to another S3 key in a two-pane dialog; the transfer runs on the server (nothing is downloaded), survives closing the browser or restarting the server, and shows live progress with a cancel button ([docs](docs/Usage/Migration.md))

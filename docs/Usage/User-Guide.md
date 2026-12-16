@@ -33,7 +33,7 @@ In the bucket's search field, **↓** jumps to the first result. While you type 
 
 ## Upload, download, and organise
 
-Select **Upload** in a bucket to add one or more files. The dialog accepts drag and drop. Large files continue as multipart uploads through S3 Web UI and show progress, transfer rate, and an ETA.
+Select **Upload** in a bucket to add files. In the dialog, **browse** picks files and **browse folder** picks a whole folder; both can also be dragged in. Up to four files are uploaded at a time. Large files continue as multipart uploads through S3 Web UI. The dialog shows the progress of each file and of the whole batch.
 
 Use the object row controls to download or rename an object. Select multiple objects to copy, move, or delete them. Moving and renaming create keys at the destination; do not interrupt the operation or assume an object is atomic across different S3 providers.
 
@@ -48,7 +48,11 @@ Drag files from your computer into the browser window. A frame and a hint show w
 - On the dashboard, drop onto a bucket card or list row.
 - Inside a bucket, drop onto a folder, or anywhere else to use the current folder.
 
-The upload dialog then opens with the files listed; select **Upload** to start. Whole folders cannot be dropped.
+The upload dialog then opens with the files listed; select **Upload** to start.
+
+### Folders
+
+A folder you drop or choose keeps its structure: `photos/2026/a.jpg` arrives under that path below the destination. Empty folders are not created, and `.DS_Store` and `Thumbs.db` files inside folders are left out. One upload takes at most 10,000 files. Files that already exist at the destination are overwritten without a warning.
 
 ## Image previews
 

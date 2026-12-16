@@ -48,6 +48,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class S3ApiController {
 
+    private static final String UPLOAD_BATCH_HEADER = "X-Upload-Batch";
     private static final Pattern BYTE_RANGE = Pattern.compile("bytes=(\\d{0,18})-(\\d{0,18})");
 
     private final S3Service s3Service;
@@ -429,6 +430,7 @@ public class S3ApiController {
             @PathVariable String bucket,
             @RequestParam String prefix,
             @RequestParam("file") MultipartFile file,
+            @RequestHeader(value = UPLOAD_BATCH_HEADER, required = false) String batch,
             Principal principal) throws IOException {
         String key = (prefix == null || prefix.isBlank())
                 ? file.getOriginalFilename()
@@ -437,9 +439,9 @@ public class S3ApiController {
             s3Service.putObject(bucket, key, file.getInputStream(),
                 file.getSize(), file.getContentType());
             invalidateSearchCatalog();
-            auditHistoryService.record(username(principal), "CREATE", "OBJECT", bucket, key, "Uploaded object");
+            auditHistoryService.recordUpload(username(principal), bucket, key, batch, null);
         } catch (Exception ex) {
-            recordFailure(principal, "CREATE", "OBJECT", bucket, key, ex);
+            auditHistoryService.recordUpload(username(principal), bucket, key, batch, AuditSupport.resolveMessage(ex));
             throw ex;
         }
         return ResponseEntity.ok().build();
@@ -496,15 +498,15 @@ public class S3ApiController {
             @PathVariable String bucket,
             @RequestParam String key,
             @RequestBody CompleteMultipartRequest request,
+            @RequestHeader(value = UPLOAD_BATCH_HEADER, required = false) String batch,
             Principal principal) {
         request.setKey(key);
         try {
             s3Service.completeMultipartUpload(bucket, key, request.getUploadId(), request.getParts());
             invalidateSearchCatalog();
-            auditHistoryService.record(username(principal), "CREATE", "OBJECT", bucket, key,
-                    "Completed multipart upload");
+            auditHistoryService.recordUpload(username(principal), bucket, key, batch, null);
         } catch (Exception ex) {
-            recordFailure(principal, "CREATE", "OBJECT", bucket, key, ex);
+            auditHistoryService.recordUpload(username(principal), bucket, key, batch, AuditSupport.resolveMessage(ex));
             throw ex;
         }
         return ResponseEntity.ok().build();

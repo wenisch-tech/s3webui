@@ -2,6 +2,8 @@
 // Targets are bucket cards and rows on the dashboard, and folder rows inside a bucket. Browsers only
 // report a drag once it has entered the window.
 
+import { collectDropped, MAX_UPLOAD_FILES } from './folder-files.mjs';
+
 const FOLDER_ROW = 'tr[data-object-directory="true"]';
 const TARGETS = `[data-drop-bucket], ${FOLDER_ROW}`;
 // dragover repeats while the pointer is over the window, so silence means the drag is gone.
@@ -19,19 +21,6 @@ export function resolveTarget(element, page) {
   const folder = page.bucket && element?.closest?.(FOLDER_ROW);
   if (folder) return { element: folder, bucket: page.bucket, prefix: folder.dataset.objectKey };
   return page.bucket ? { element: null, bucket: page.bucket, prefix: page.prefix || '' } : null;
-}
-
-/** Splits a drop into files and a count of directories, which the upload cannot handle. */
-export function droppedFiles(transfer) {
-  const items = Array.from(transfer.items || []).filter(item => item.kind === 'file');
-  if (!items.length) return { files: Array.from(transfer.files || []), folders: 0 };
-  const files = [];
-  let folders = 0;
-  for (const item of items) {
-    if (item.webkitGetAsEntry?.()?.isDirectory) folders++;
-    else files.push(item.getAsFile());
-  }
-  return { files: files.filter(Boolean), folders };
 }
 
 /**
@@ -89,19 +78,30 @@ export function createFileDrop({
     timer = win.setTimeout(clear, STALE_MS);
   };
 
-  const drop = event => {
+  const refuse = mode => {
+    if (mode === 'uploading') notify('Wait for the current upload to finish.', 'warning');
+    else if (mode === 'blocked') notify('Close the open dialog before dropping files.', 'warning');
+    else return false;
+    return true;
+  };
+
+  const drop = async event => {
     if (ownDrag || !hasFiles(event.dataTransfer)) return;
     event.preventDefault();
     clear();
     const mode = state();
-    if (mode === 'uploading') return notify('Wait for the current upload to finish.', 'warning');
-    if (mode === 'blocked') return notify('Close the open dialog before dropping files.', 'warning');
+    if (refuse(mode)) return;
     const target = mode === 'page' ? resolveTarget(event.target, page()) : null;
     if (mode === 'page' && !target) return;
-    const { files, folders } = droppedFiles(event.dataTransfer);
-    if (folders) notify('Folders cannot be uploaded; drop the files inside them instead.', 'warning');
+    const { items, unreadable, tooMany } = await collectDropped(event.dataTransfer);
+    // Reading folders takes a moment, in which an upload or another dialog may have started.
+    if (refuse(state())) return;
+    if (tooMany) return notify(`At most ${MAX_UPLOAD_FILES} files can be uploaded at once.`, 'warning');
+    if (unreadable.length) {
+      notify(`${unreadable.length} could not be read and will not be uploaded, for example ${unreadable[0]}`, 'warning');
+    }
     // Without a target the files join the open upload dialog.
-    if (files.length) onDrop(target && { bucket: target.bucket, prefix: target.prefix }, files);
+    if (items.length) onDrop(target && { bucket: target.bucket, prefix: target.prefix }, items);
   };
 
   win.addEventListener('dragstart', () => { ownDrag = true; });
