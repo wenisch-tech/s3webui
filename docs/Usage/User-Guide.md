@@ -26,7 +26,7 @@ On the bucket overview and inside a bucket you can move through the list without
 | **↓** / **↑** | Moves to the next or previous bucket, folder or file. With nothing focused, goes to the first one. |
 | **←** / **→** | Moves sideways in card view. |
 | **Home** / **End** | Goes to the first or last item on the page. |
-| **Enter** | Opens the bucket or folder. On an image or Parquet file, opens the preview. |
+| **Enter** | Opens the bucket or folder. On a file that can be previewed or inspected, opens it. |
 | **Tab** | Reaches the other controls of the item, such as its checkbox and actions. |
 
 In the bucket's search field, **↓** jumps to the first result. While you type in a search field or a dialog is open, the other keys keep their usual meaning.
@@ -57,6 +57,15 @@ JPEG, PNG, GIF, WebP, BMP and AVIF files show a thumbnail in the object listing.
 Use the **List view** and **Card view** buttons next to the search box to switch layouts. Cards show a large picture area for each file; sorting, search, selection and file actions work the same, and the browser remembers your choice.
 
 Thumbnails and hover previews load the whole image from S3, so they are limited to files up to 5 MB (`THUMBNAIL_MAX_SIZE_MB`). Larger images can still be opened with the preview button. Administrators can switch thumbnails and hover previews off with **Show image thumbnails** under **Settings → Options**; this reduces S3 requests and traffic while browsing.
+
+## Preview text and PDF files
+
+Select the preview button (eye) or the file name to look into a file without downloading it.
+
+- **Text files** (`.txt`, `.log`, `.json`, `.ndjson`, `.csv`, `.tsv`, `.yaml`, `.yml`, `.xml`, `.md`, `.ini`, `.conf`, `.properties`, `.toml`, `.sql`, `.sh`, `.py`, `.js`, `.ts`, `.java`, `.html`, `.css`, `.env`): the first 1 MB is read and shown as UTF-8 text. HTML and Markdown are shown as source.
+- **JSON** files up to that size are indented.
+- **CSV and TSV** are shown as a table of up to 500 rows, with the first row as headings. **Show raw text** switches to the text. The separator of a CSV file is detected: comma, semicolon, tab or `|`.
+- **PDF** files open in the PDF viewer of your browser. Where there is none, as expected in the desktop app, download the file instead.
 
 ## Inspect Parquet files
 

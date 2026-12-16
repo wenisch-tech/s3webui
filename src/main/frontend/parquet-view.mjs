@@ -4,6 +4,7 @@
 import { formatObjectSize } from './bucket-search.mjs';
 import { bytesToRead, columnStats, formatCell, schemaList, summarize, topLevelColumns }
   from './parquet-reader.mjs';
+import { addRowPreview } from './row-preview.mjs';
 
 export const PAGE_SIZE = 50;
 const DEFAULT_COLUMNS = 20;
@@ -14,30 +15,11 @@ export const isParquet = name => /\.parquet$/i.test(name || '');
 export const rangePath = (bucket, key) =>
   `/api/buckets/${encodeURIComponent(bucket)}/objects/range?${new URLSearchParams({ key })}`;
 
-/** Adds the inspect button and clickable name to a Parquet row, like image rows get their preview. */
+/** Adds the inspect button and clickable name to a Parquet row. */
 export function enhanceParquetRow(row, { open, doc = document }) {
-  const { objectKey: key, objectName, objectDirectory } = row.dataset;
+  const { objectKey: key, objectDirectory } = row.dataset;
   if (objectDirectory === 'true' || !isParquet(key)) return;
-  const fileName = key.slice(key.lastIndexOf('/') + 1) || objectName;
-
-  const actions = row.cells[4]?.querySelector('div');
-  if (actions) {
-    const button = doc.createElement('button');
-    button.type = 'button';
-    button.className = 'btn-icon';
-    button.title = 'Inspect';
-    button.setAttribute('aria-label', `Inspect ${fileName}`);
-    button.addEventListener('click', () => open(key));
-    const icon = doc.createElement('i');
-    icon.setAttribute('data-icon', 'table-cells');
-    button.append(icon);
-    actions.prepend(button);
-  }
-
-  const label = row.cells[1]?.firstElementChild?.lastElementChild;
-  if (!label) return;
-  label.className = `${label.className || ''} parquet-name`.trim();
-  label.addEventListener('click', () => open(key));
+  addRowPreview(row, { title: 'Inspect', icon: 'table-cells', nameClass: 'parquet-name', open, doc });
 }
 
 /** Controller of the dialog in bucket.html. {@code openSource(key)} resolves to the opened file. */

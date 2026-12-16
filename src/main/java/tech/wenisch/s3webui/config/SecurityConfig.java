@@ -126,7 +126,16 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
-                );
+                )
+                // Nothing may be framed unless the response says otherwise, as the PDF preview does.
+                // The built-in writer would overwrite that.
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.disable())
+                        .addHeaderWriter((request, response) -> {
+                            if (!response.containsHeader("X-Frame-Options")) {
+                                response.setHeader("X-Frame-Options", "DENY");
+                            }
+                        }));
 
         if (authenticationProperties.isDisabled()) {
             http.addFilterBefore(new DisabledAuthenticationFilter(), AnonymousAuthenticationFilter.class);

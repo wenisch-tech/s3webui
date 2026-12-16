@@ -25,6 +25,7 @@ import { createFolderPicker, destinationProblem, cleanPath } from './folder-pick
 import { initDeleteBucket } from './delete-bucket.mjs';
 import { openParquet } from './parquet-source.mjs';
 import { createParquetView, enhanceParquetRow, rangePath } from './parquet-view.mjs';
+import { createPreviewDialogs, enhancePreviewRow } from './text-preview.mjs';
 
 function renderIcons() {
   renderHeroicons();
@@ -323,9 +324,17 @@ function openParquetDialog(key) {
   parquetView.open(key);
 }
 
+let previewDialogs = null;
+
+function openPreviewDialog(kind, key, size) {
+  previewDialogs ??= createPreviewDialogs({ bucket: window.BUCKET, appUrl, openDialog });
+  previewDialogs.open(kind, key, size);
+}
+
 function enhanceObjectRow(row) {
   if (!window.BUCKET || !document.getElementById('imagePreviewModal')) return;
   enhanceParquetRow(row, { open: openParquetDialog });
+  enhancePreviewRow(row, { open: openPreviewDialog });
   imageHover ??= createHoverPreview();
   enhanceImageRow(row, {
     bucket: window.BUCKET,
@@ -352,6 +361,8 @@ function initImagePreviews() {
   // Frees the cached parts of the file and drops requests still under way.
   document.getElementById('parquetModal')?.addEventListener('s3webui:dialogclosed',
     () => parquetView?.reset());
+  ['textPreviewModal', 'pdfPreviewModal'].forEach(id => document.getElementById(id)
+    ?.addEventListener('s3webui:dialogclosed', () => previewDialogs?.reset()));
 }
 document.addEventListener('DOMContentLoaded', initImagePreviews);
 

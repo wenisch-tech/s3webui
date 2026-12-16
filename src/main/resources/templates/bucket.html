@@ -777,6 +777,69 @@
     </div>
 
     <div
+      id="textPreviewModal"
+      class="modal-backdrop hidden"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="textPreviewTitle"
+    >
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 class="modal-title min-w-0">
+            <i data-icon="eye"></i>
+            <span id="textPreviewTitle" class="break-all">Preview</span>
+          </h2>
+          <button class="btn-icon" onclick="closeDialog('textPreviewModal')" aria-label="Close" data-autofocus>
+            <i data-icon="x-mark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="textPreviewStatus" class="field-help mb-2 hidden" aria-live="polite"></div>
+          <div id="textPreviewBody" class="parquet-scroll" tabindex="0"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="textPreviewRaw" class="btn-secondary hidden" type="button"></button>
+          <a id="textPreviewDownload" class="btn-primary ml-auto" href="#">
+            <i data-icon="arrow-down-tray"></i>
+            Download
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="pdfPreviewModal"
+      class="modal-backdrop hidden"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pdfPreviewTitle"
+    >
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 class="modal-title min-w-0">
+            <i data-icon="eye"></i>
+            <span id="pdfPreviewTitle" class="break-all">PDF</span>
+          </h2>
+          <button class="btn-icon" onclick="closeDialog('pdfPreviewModal')" aria-label="Close" data-autofocus>
+            <i data-icon="x-mark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="pdfPreviewStatus" class="field-help mb-2 hidden" aria-live="polite"></div>
+          <iframe id="pdfPreviewFrame" class="pdf-preview hidden" title="PDF preview"></iframe>
+        </div>
+        <div class="modal-footer">
+          <a id="pdfPreviewDownload" class="btn-primary ml-auto" href="#">
+            <i data-icon="arrow-down-tray"></i>
+            Download
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div
       id="versionsModal"
       class="modal-backdrop hidden"
       aria-hidden="true"

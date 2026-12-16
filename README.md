@@ -102,6 +102,7 @@ a real deployment.
 -  **Global search across buckets** — search file and folder names and paths across every bucket available to the selected S3 key, with five top suggestions, a complete results page, and a five-minute per-session catalog
 -  **File management** — upload with multipart progress and ETA, download objects, rename files without re-uploading, and delete objects or buckets
 -  **Image previews** — thumbnails in the object listing, a larger preview on hover, a full-size view on click and an optional card view, for JPEG, PNG, GIF, WebP, BMP and AVIF (thumbnails can be switched off in the administration panel)
+-  **Text and PDF preview** — look into logs, JSON, CSV, YAML, Markdown and other text files (first 1 MB) and open PDFs in the browser's viewer
 -  **Parquet inspection** — open `.parquet` objects to page through rows, pick columns and see schema, column statistics and file facts; only the needed byte ranges are transferred
 -  **Prometheus metrics** — optional endpoint with storage usage per bucket, S3 key health and application activity, plus a ready-made Grafana dashboard ([docs](docs/Administration/Monitoring.md))
 -  **Drag and drop upload** — drop files anywhere on a bucket page, onto a folder, or onto a bucket on the dashboard

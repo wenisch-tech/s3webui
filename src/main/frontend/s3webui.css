@@ -945,6 +945,15 @@
   .parquet-null {
     @apply italic text-slate-400;
   }
+  .previewable-name {
+    @apply cursor-pointer hover:underline;
+  }
+  .text-preview {
+    @apply whitespace-pre-wrap break-all font-mono text-xs;
+  }
+  .pdf-preview {
+    @apply h-[calc(100dvh-14rem)] w-full border-0;
+  }
   .image-preview-full {
     @apply mx-auto block max-h-[calc(100dvh-13rem)] max-w-full object-contain;
   }

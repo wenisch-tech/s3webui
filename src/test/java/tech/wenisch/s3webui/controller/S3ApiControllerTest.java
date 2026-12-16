@@ -113,6 +113,20 @@ class S3ApiControllerTest {
     }
 
     @Test
+    void aPdfIsPreviewedInlineAndMayBeFramedByTheApplicationOnly() throws IOException {
+        byte[] pdf = "%PDF-1.7 content".getBytes(StandardCharsets.US_ASCII);
+
+        MockHttpServletResponse response = preview(pdf, null);
+
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(response.getContentType()).isEqualTo("application/pdf");
+        assertThat(response.getContentAsByteArray()).isEqualTo(pdf);
+        assertThat(response.getHeader("Content-Disposition")).isEqualTo("inline");
+        assertThat(response.getHeader("X-Frame-Options")).isEqualTo("SAMEORIGIN");
+        assertThat(response.getHeader("Content-Security-Policy")).isEqualTo("frame-ancestors 'self'");
+    }
+
+    @Test
     void anImageIsPreviewedInlineWithItsDetectedType() throws IOException {
         MockHttpServletResponse response = preview(PNG, null);
 

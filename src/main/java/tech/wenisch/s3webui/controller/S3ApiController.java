@@ -243,7 +243,7 @@ public class S3ApiController {
     }
 
     /**
-     * Serves a raster image inline for thumbnails and the preview dialog. Browsers revalidate on every use, so
+     * Serves a raster image or a PDF inline for thumbnails and the preview dialogs. Browsers revalidate on every use, so
      * the selected S3 key is checked each time and an unchanged image is not transferred again.
      */
     @GetMapping("/buckets/{bucket}/objects/preview")
@@ -262,7 +262,8 @@ public class S3ApiController {
                 return;
             }
             byte[] header = s3Stream.readNBytes(ImageTypes.HEADER_LENGTH);
-            String contentType = ImageTypes.detect(header).orElse(null);
+            boolean pdf = new String(header, StandardCharsets.ISO_8859_1).startsWith("%PDF-");
+            String contentType = pdf ? MediaType.APPLICATION_PDF_VALUE : ImageTypes.detect(header).orElse(null);
             if (contentType == null) {
                 response.setStatus(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE);
                 s3Stream.abort();
@@ -271,7 +272,14 @@ public class S3ApiController {
             setPreviewCacheHeaders(response, etag);
             response.setContentType(contentType);
             response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "inline");
-            response.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+            if (pdf) {
+                // The dialog shows it in a frame of this application; a sandbox would disable the viewer.
+                response.setHeader("X-Frame-Options", "SAMEORIGIN");
+                response.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
+                response.setHeader("X-Content-Type-Options", "nosniff");
+            } else {
+                response.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+            }
             if (meta.contentLength() != null) {
                 response.setContentLengthLong(meta.contentLength());
             }
