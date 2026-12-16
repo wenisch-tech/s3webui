@@ -32,6 +32,15 @@ SPDX-License-Identifier: AGPL-3.0-only
         <i data-icon="archive-box"></i>
         Buckets
       </a>
+      <a
+        th:if="${showHostedSites}"
+        th:classappend="${active == 'sites'} ? ' active'"
+        class="nav-link"
+        th:href="@{/sites}"
+      >
+        <i data-icon="globe-alt"></i>
+        Hosted sites
+      </a>
       <a th:classappend="${active == 'history'} ? ' active'" class="nav-link" th:href="@{/history}">
         <i data-icon="clock"></i>
         History
@@ -94,6 +103,15 @@ SPDX-License-Identifier: AGPL-3.0-only
       <a th:classappend="${active == 'buckets'} ? ' active'" class="nav-link" th:href="@{/}">
         <i data-icon="archive-box"></i>
         Buckets
+      </a>
+      <a
+        th:if="${showHostedSites}"
+        th:classappend="${active == 'sites'} ? ' active'"
+        class="nav-link"
+        th:href="@{/sites}"
+      >
+        <i data-icon="globe-alt"></i>
+        Hosted sites
       </a>
       <a th:classappend="${active == 'history'} ? ' active'" class="nav-link" th:href="@{/history}">
         <i data-icon="clock"></i>

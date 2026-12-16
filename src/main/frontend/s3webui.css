@@ -624,6 +624,10 @@
   .badge-bad {
     @apply border-bad-500/25 bg-bad-500/10 text-bad-500;
   }
+  [data-needs][aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
   .modal-backdrop {
     @apply fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-4;
   }

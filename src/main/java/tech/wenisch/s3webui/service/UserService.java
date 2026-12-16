@@ -118,7 +118,8 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public AppUser updateUser(Long id, UserRole role, Boolean enabled, String displayName) {
+    public AppUser updateUser(Long id, UserRole role, Boolean enabled, String displayName,
+                              Boolean canPublishSites) {
         AppUser user = requireUser(id);
         boolean losesAdmin = user.getRole() == UserRole.ADMIN
                 && ((role != null && role != UserRole.ADMIN) || Boolean.FALSE.equals(enabled));
@@ -133,6 +134,9 @@ public class UserService implements UserDetailsService {
         }
         if (displayName != null) {
             user.setDisplayName(displayName);
+        }
+        if (canPublishSites != null) {
+            user.setCanPublishSites(canPublishSites);
         }
         return userRepository.save(user);
     }

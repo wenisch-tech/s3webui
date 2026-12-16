@@ -1,0 +1,78 @@
+<!--/*
+SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+SPDX-License-Identifier: AGPL-3.0-only
+*/-->
+<html xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <!--/* Who may open a hosted site. `id` keeps the two dialogs that use it apart. */-->
+    <div th:fragment="fields(id)">
+      <label class="field-label mt-4" th:for="${id + 'Access'}">Who can open it</label>
+      <select th:id="${id + 'Access'}" th:attr="data-id=${id}" class="input"
+              onchange="siteAccess.changed(this.dataset.id)">
+        <option value="PUBLIC">Public: anyone with the address</option>
+        <option value="AUTHENTICATED">Signed in: everyone who can log in</option>
+        <option value="RESTRICTED">Restricted: selected users, roles or groups</option>
+      </select>
+      <div th:id="${id + 'Restricted'}" class="mt-3 hidden">
+        <div th:id="${id + 'Grants'}"></div>
+        <button type="button" class="btn-secondary" th:attr="data-id=${id}" onclick="siteAccess.add(this.dataset.id)">
+          <i data-icon="plus"></i>
+          Add
+        </button>
+        <p class="mt-2 text-sm text-slate-500">
+          You and administrators can always open it. Roles and groups come from your identity provider.
+        </p>
+      </div>
+    </div>
+
+    <script th:fragment="script">
+      window.siteAccess = {
+        labels: { USER: 'A user (e-mail)', ROLE: 'A role', GROUP: 'A group' },
+        set(id, access, grants) {
+          document.getElementById(`${id}Access`).value = access;
+          document.getElementById(`${id}Grants`).replaceChildren();
+          (grants || []).forEach((grant) => this.add(id, grant));
+          this.changed(id);
+        },
+        changed(id) {
+          const restricted = document.getElementById(`${id}Access`).value === 'RESTRICTED';
+          document.getElementById(`${id}Restricted`).classList.toggle('hidden', !restricted);
+          if (restricted && !document.getElementById(`${id}Grants`).children.length) this.add(id);
+        },
+        add(id, grant = { grantType: 'USER', grantValue: '' }) {
+          const row = document.createElement('div');
+          row.className = 'site-grant mb-2 flex items-center gap-2';
+          const type = document.createElement('select');
+          type.className = 'input w-44';
+          type.setAttribute('aria-label', 'Kind of entry');
+          Object.entries(this.labels).forEach(([value, label]) => type.add(new Option(label, value)));
+          type.value = grant.grantType;
+          const value = document.createElement('input');
+          value.className = 'input flex-1';
+          value.setAttribute('aria-label', 'E-mail, role or group');
+          value.placeholder = 'user@example.com, role or group name';
+          value.value = grant.grantValue;
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'btn-icon text-bad-500';
+          remove.setAttribute('aria-label', 'Remove entry');
+          remove.innerHTML = '<i data-icon="x-mark"></i>';
+          remove.onclick = () => row.remove();
+          row.append(type, value, remove);
+          document.getElementById(`${id}Grants`).append(row);
+          window.refreshIcons?.();
+        },
+        /** The fields of a request; rows left empty are dropped. */
+        read(id) {
+          const grants = [...document.querySelectorAll(`#${id}Grants .site-grant`)]
+            .map((row) => ({
+              grantType: row.querySelector('select').value,
+              grantValue: row.querySelector('input').value.trim(),
+            }))
+            .filter((grant) => grant.grantValue);
+          return { access: document.getElementById(`${id}Access`).value, grants };
+        },
+      };
+    </script>
+  </body>
+</html>

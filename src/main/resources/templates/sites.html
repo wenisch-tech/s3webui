@@ -1,0 +1,174 @@
+<!doctype html>
+<!--/*
+SPDX-FileCopyrightText: 2026 Jean-Fabian Wenisch and contributors <https://github.com/wenisch-tech/s3webui>
+SPDX-License-Identifier: AGPL-3.0-only
+*/-->
+<html
+  lang="en"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head th:replace="~{fragments/shell :: head('Hosted sites')}"></head>
+  <body>
+    <nav th:replace="~{fragments/shell :: topbar('sites')}"></nav>
+    <main class="page">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Hosted sites</h1>
+          <p class="page-copy">
+            Websites served from your buckets.
+            <span th:if="${canPublishSites}">To add one, open a bucket or folder and choose "Host as site".</span>
+          </p>
+        </div>
+      </header>
+      <section class="panel">
+        <div class="table-wrap">
+          <table class="data-table stack-table">
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Address</th>
+                <th>Access</th>
+                <th>Key</th>
+                <th>Published by</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="siteTableBody">
+              <tr>
+                <td colspan="6" class="py-8 text-center text-slate-500">Loading hosted sites...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <div
+      id="editSiteModal"
+      class="modal-backdrop hidden"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">Edit hosted site</h2>
+          <button class="btn-icon" onclick="closeDialog('editSiteModal')" aria-label="Close">
+            <i data-icon="x-mark"></i>
+          </button>
+        </div>
+        <form class="flex min-h-0 flex-col" onsubmit="event.preventDefault(); saveSite()">
+          <div class="modal-body">
+            <label class="field-label" for="editName">Name</label>
+            <input id="editName" class="input" maxlength="63" autocomplete="off" data-autofocus />
+            <p class="mt-1 text-sm text-slate-500">Changing the name changes the address; old links stop working.</p>
+            <div th:replace="~{fragments/site-access :: fields('edit')}"></div>
+            <label class="field-label mt-4" for="editIndex">Index page</label>
+            <input id="editIndex" class="input" />
+            <label class="field-label mt-4" for="editError">Error page (optional)</label>
+            <input id="editError" class="input" />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeDialog('editSiteModal')">Cancel</button>
+            <button type="submit" class="btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div th:replace="~{fragments/shell :: footer}"></div>
+    <div th:replace="~{fragments/shell :: s3ConfigDialog}"></div>
+    <div th:replace="~{fragments/shell :: scripts}"></div>
+    <script th:replace="~{fragments/site-access :: script}"></script>
+    <script th:inline="javascript">
+      document.addEventListener('DOMContentLoaded', () => ensureS3ConfigDialog());
+      const sitesPath = /*[[@{/sites/}]]*/ '/sites/';
+      let allSites = [];
+      let editedSite = null;
+      const accessLabels = { PUBLIC: 'Public', AUTHENTICATED: 'Signed in', RESTRICTED: 'Restricted' };
+      const escapeSite = (v) =>
+        String(v || '').replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+      const siteUrl = (site) => new URL(`${sitesPath}${site.name}/`, location.href).href;
+
+      function renderSites() {
+        const body = document.getElementById('siteTableBody');
+        if (!allSites.length) {
+          body.innerHTML =
+            '<tr><td colspan="6" class="py-8 text-center text-slate-500">No hosted sites to show.</td></tr>';
+          return;
+        }
+        body.innerHTML = allSites
+          .map((site, i) => {
+            const source = escapeSite(`${site.bucket}/${site.prefix}`);
+            const url = escapeSite(siteUrl(site));
+            return `<tr><td data-label="Source" class="font-medium">${source}</td><td data-label="Address"><a class="break-all underline" href="${url}" target="_blank" rel="noopener">${url}</a></td><td data-label="Access"><span class="badge">${accessLabels[site.access]}</span></td><td data-label="Key">${escapeSite(site.credentialName)}</td><td data-label="Published by" title="${escapeSite(describeDateTime(site.createdAt))}">${escapeSite(site.ownerName)}</td><td class="whitespace-nowrap text-right"><button class="btn-icon" title="Copy address" aria-label="Copy address of ${source}" onclick="copySite(${i})"><i data-icon="document-duplicate"></i></button>${site.editable ? `<button class="btn-icon" title="Edit" aria-label="Edit ${source}" onclick="editSite(${i})"><i data-icon="pencil"></i></button>` : ''}${site.removable ? `<button class="btn-icon text-bad-500" title="Unpublish" aria-label="Unpublish ${source}" onclick="unpublishSite(${i})"><i data-icon="trash"></i></button>` : ''}</td></tr>`;
+          })
+          .join('');
+        refreshIcons();
+      }
+
+      async function loadSites() {
+        const response = await apiFetch('/api/sites');
+        if (!response.ok) {
+          showToast('Could not load the hosted sites', 'danger');
+          return;
+        }
+        allSites = await response.json();
+        renderSites();
+      }
+
+      async function copySite(i) {
+        try {
+          await navigator.clipboard.writeText(siteUrl(allSites[i]));
+          showToast('Address copied', 'success');
+        } catch {
+          showToast('Could not copy. Select the address instead.', 'danger');
+        }
+      }
+
+      function editSite(i) {
+        editedSite = allSites[i];
+        document.getElementById('editName').value = editedSite.name;
+        document.getElementById('editIndex').value = editedSite.indexDocument;
+        document.getElementById('editError').value = editedSite.errorDocument || '';
+        siteAccess.set('edit', editedSite.access, editedSite.grants);
+        openDialog('editSiteModal');
+      }
+
+      async function saveSite() {
+        const response = await apiFetch(`/api/sites/${editedSite.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('editName').value,
+            indexDocument: document.getElementById('editIndex').value,
+            errorDocument: document.getElementById('editError').value,
+            ...siteAccess.read('edit'),
+          }),
+        });
+        if (!response.ok) {
+          const problem = await response.json().catch(() => ({}));
+          showToast(problem.message || 'Failed to save the hosted site', 'danger');
+          return;
+        }
+        closeDialog('editSiteModal');
+        showToast('Hosted site updated', 'success');
+        loadSites();
+      }
+
+      async function unpublishSite(i) {
+        const site = allSites[i];
+        if (!confirm(`Take ${siteUrl(site)} offline? The files stay in the bucket.`)) return;
+        const response = await apiFetch(`/api/sites/${site.id}`, { method: 'DELETE' });
+        showToast(
+          response.ok ? 'Site unpublished' : 'Failed to unpublish the site',
+          response.ok ? 'success' : 'danger',
+        );
+        loadSites();
+      }
+      loadSites();
+    </script>
+  </body>
+</html>

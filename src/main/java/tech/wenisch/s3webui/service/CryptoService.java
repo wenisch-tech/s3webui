@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
+import javax.crypto.Mac;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
@@ -56,6 +57,17 @@ public class CryptoService {
     @PostConstruct
     void init() {
         this.key = new SecretKeySpec(resolveKeyBytes(), ALGORITHM);
+    }
+
+    /** A separate key for another use, the same on every instance that shares the encryption key. */
+    public byte[] deriveKey(String purpose) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(key.getEncoded(), "HmacSHA256"));
+            return mac.doFinal(purpose.getBytes(StandardCharsets.UTF_8));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Failed to derive a key", e);
+        }
     }
 
     public String encrypt(String plaintext) {

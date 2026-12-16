@@ -66,7 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-only
               <i data-icon="chart-pie"></i>
             </button>
           </div>
-          <button class="btn-primary" onclick="bucketName.value = ''; openDialog('createBucketModal')">
+          <button class="btn-primary" data-needs="create-bucket" onclick="bucketName.value = ''; openDialog('createBucketModal')">
             <i data-icon="plus"></i>
             New bucket
           </button>
@@ -262,7 +262,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         </div>
         <h2 class="empty-title mt-4">No buckets found</h2>
         <p class="mt-1 text-sm text-slate-500">Create a bucket to start storing objects.</p>
-        <button class="btn-primary mt-5" onclick="bucketName.value = ''; openDialog('createBucketModal')">
+        <button class="btn-primary mt-5" data-needs="create-bucket" onclick="bucketName.value = ''; openDialog('createBucketModal')">
           <i data-icon="plus"></i>
           Create your first bucket
         </button>

@@ -165,6 +165,9 @@ document.addEventListener('s3webui:dialogclosed', event => { if (event.target.id
 
 /** Opens the upload dialog for a destination with these files listed; the user starts the upload. */
 function openUploadDialog(destination, files) {
+  // Only the page's own folder has been checked; elsewhere storage answers.
+  const here = destination.bucket === window.BUCKET && (destination.prefix || '') === (window.PREFIX || '');
+  if (here && window.keyDenies?.('write')) return;
   window.resetUploadModal();
   setTarget(destination);
   addFiles(files);

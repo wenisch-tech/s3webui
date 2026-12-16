@@ -38,11 +38,12 @@ SPDX-License-Identifier: AGPL-3.0-only
           <p class="page-copy" th:text="${#lists.size(objects)} + (${#lists.size(objects) == 1} ? ' item' : ' items')">0 items</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button class="btn-secondary" onclick="folderName.value = ''; folderNameError.classList.add('hidden'); openDialog('createFolderModal')">
+          <button class="btn-secondary" data-needs="write" onclick="folderName.value = ''; folderNameError.classList.add('hidden'); openDialog('createFolderModal')">
             <i data-icon="folder-plus"></i>
             New folder
           </button>
           <button
+            data-needs="write"
             class="btn-primary"
             onclick="
               resetUploadModal();
@@ -51,6 +52,12 @@ SPDX-License-Identifier: AGPL-3.0-only
           >
             <i data-icon="arrow-up-tray"></i>
             Upload
+          </button>
+          <button class="btn-secondary" th:if="${canPublishSites}" data-needs="read" onclick="openPublishDialog()"
+                  th:disabled="${hostingNeedsStoredKey}"
+                  th:title="${hostingNeedsStoredKey} ? 'Hosting needs a stored S3 key, not your own credentials'">
+            <i data-icon="globe-alt"></i>
+            Host as site
           </button>
           <button
             type="button"
@@ -63,23 +70,23 @@ SPDX-License-Identifier: AGPL-3.0-only
             Bucket settings
           </button>
           <div id="bucketTools" class="bucket-tools">
-          <button class="btn-secondary" onclick="openBucketPolicyDialog()">
+          <button class="btn-secondary" data-needs="policy-read" onclick="openBucketPolicyDialog()">
             <i data-icon="shield-check"></i>
             Permissions
           </button>
-          <button class="btn-secondary" onclick="openBucketCorsDialog()">
+          <button class="btn-secondary" data-needs="cors-read" onclick="openBucketCorsDialog()">
             <i data-icon="globe-alt"></i>
             CORS
           </button>
-          <button class="btn-secondary" onclick="openBucketVersioningDialog()">
+          <button class="btn-secondary" data-needs="versioning-read" onclick="openBucketVersioningDialog()">
             <i data-icon="clock"></i>
             Versioning
           </button>
-          <button class="btn-secondary" onclick="openBucketLifecycleDialog()">
+          <button class="btn-secondary" data-needs="lifecycle-read" onclick="openBucketLifecycleDialog()">
             <i data-icon="arrow-path"></i>
             Lifecycle
           </button>
-          <button class="btn-danger" onclick="confirmDeleteCurrentBucket()">
+          <button class="btn-danger" data-needs="delete-bucket" onclick="confirmDeleteCurrentBucket()">
             <i data-icon="trash"></i>
             Delete bucket
           </button>
@@ -137,7 +144,7 @@ SPDX-License-Identifier: AGPL-3.0-only
             id="zipSelectedBtn"
             type="button"
             class="btn-secondary hidden"
-            onclick="downloadSelectedZip()"
+            data-needs="read" onclick="downloadSelectedZip()"
           >
             <i data-icon="arrow-down-tray"></i>
             <span id="zipSelectedLabel">Download selected as ZIP</span>
@@ -146,7 +153,7 @@ SPDX-License-Identifier: AGPL-3.0-only
             id="copySelectedBtn"
             type="button"
             class="btn-secondary hidden"
-            onclick="openMoveSelected(true)"
+            data-needs="read" onclick="openMoveSelected(true)"
           >
             <i data-icon="document-duplicate"></i>
             <span id="copySelectedLabel">Copy selected</span>
@@ -155,7 +162,7 @@ SPDX-License-Identifier: AGPL-3.0-only
             id="moveSelectedBtn"
             type="button"
             class="btn-secondary hidden"
-            onclick="openMoveSelected()"
+            data-needs="delete" onclick="openMoveSelected()"
           >
             <i data-icon="folder-arrow-down"></i>
             <span id="moveSelectedLabel">Move selected</span>
@@ -173,7 +180,7 @@ SPDX-License-Identifier: AGPL-3.0-only
             id="deleteSelectedBtn"
             type="button"
             class="btn-danger hidden"
-            onclick="confirmDeleteSelected()"
+            data-needs="delete" onclick="confirmDeleteSelected()"
           >
             <i data-icon="trash"></i>
             <span id="deleteSelectedLabel">Delete selected</span>
@@ -294,7 +301,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                       class="btn-icon"
                       title="Download folder as ZIP"
                       th:attr="aria-label='Download ' + ${obj.name} + ' as ZIP'"
-                      th:href="@{/api/buckets/{b}/objects/zip(b=${bucket}, key=${obj.key})}"
+                      data-needs="read" th:href="@{/api/buckets/{b}/objects/zip(b=${bucket}, key=${obj.key})}"
                     >
                       <i data-icon="arrow-down-tray"></i>
                     </a>
@@ -308,7 +315,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                       class="btn-icon"
                       title="Download"
                       th:attr="aria-label='Download ' + ${obj.name}"
-                      th:href="@{/api/buckets/{b}/objects/download(b=${bucket}, key=${obj.key})}"
+                      data-needs="read" th:href="@{/api/buckets/{b}/objects/download(b=${bucket}, key=${obj.key})}"
                     >
                       <i data-icon="arrow-down-tray"></i>
                     </a>
@@ -324,7 +331,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                       class="btn-icon"
                       title="Rename"
                       th:attr="data-key=${obj.key},data-name=${obj.name},aria-label='Rename ' + ${obj.name}"
-                      onclick="openRenameModal(this.dataset.key, this.dataset.name)"
+                      data-needs="write delete" onclick="openRenameModal(this.dataset.key, this.dataset.name)"
                     >
                       <i data-icon="pencil"></i>
                     </button>
@@ -332,7 +339,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                       class="btn-icon text-bad-500"
                       title="Delete"
                       th:attr="data-key=${obj.key},aria-label='Delete ' + ${obj.name}"
-                      onclick="confirmDeleteObject(this.dataset.key)"
+                      data-needs="delete" onclick="confirmDeleteObject(this.dataset.key)"
                     >
                       <i data-icon="trash"></i>
                     </button>
@@ -389,6 +396,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         <h2 class="empty-title mt-4">This bucket is empty</h2>
         <p class="mt-1 text-sm text-slate-500">Upload files or create a folder to get started.</p>
         <button
+          data-needs="write"
           class="btn-primary mt-5"
           onclick="
             resetUploadModal();
@@ -424,6 +432,50 @@ SPDX-License-Identifier: AGPL-3.0-only
           <button class="btn-secondary" onclick="closeDialog('createFolderModal')">Cancel</button>
           <button class="btn-primary" onclick="createFolder()">Create folder</button>
         </div>
+      </div>
+    </div>
+    <div
+      id="publishModal"
+      class="modal-backdrop hidden"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      th:if="${canPublishSites}"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">Host as site</h2>
+          <button class="btn-icon" onclick="closeDialog('publishModal')" aria-label="Close">
+            <i data-icon="x-mark"></i>
+          </button>
+        </div>
+        <form class="flex min-h-0 flex-col" onsubmit="event.preventDefault(); publishSite()">
+          <div id="publishForm" class="modal-body">
+            <p class="text-sm text-slate-500">
+              Serves every file in <strong id="publishLocation"></strong> as a website.
+            </p>
+            <label class="field-label mt-4" for="publishName">Name</label>
+            <input id="publishName" class="input" maxlength="63" autocomplete="off" data-autofocus
+                   oninput="previewSiteAddress()" />
+            <p id="publishAddress" class="mt-1 break-all text-sm text-slate-500"></p>
+            <div th:replace="~{fragments/site-access :: fields('publish')}"></div>
+            <label class="field-label mt-4" for="publishIndex">Index page</label>
+            <input id="publishIndex" class="input" value="index.html" />
+            <label class="field-label mt-4" for="publishError">Error page (optional)</label>
+            <input id="publishError" class="input" placeholder="404.html" />
+            <p class="mt-2 text-sm text-slate-500">
+              Link your files with relative paths. Cookies and browser storage do not work in hosted sites.
+            </p>
+          </div>
+          <div id="publishResult" class="modal-body hidden">
+            <p class="text-sm">Your site is online at</p>
+            <a id="publishUrl" class="mt-2 block break-all underline" target="_blank" rel="noopener"></a>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeDialog('publishModal')">Close</button>
+            <button id="publishButton" type="submit" class="btn-primary">Host site</button>
+          </div>
+        </form>
       </div>
     </div>
     <div th:replace="~{fragments/upload :: upload}"></div>
@@ -585,12 +637,12 @@ SPDX-License-Identifier: AGPL-3.0-only
           <button
             id="bucketPolicyRemove"
             class="btn-danger hidden"
-            onclick="removeBucketPolicy(this)"
+            data-needs="policy-write" onclick="removeBucketPolicy(this)"
           >
             <i data-icon="trash"></i>
             Remove
           </button>
-          <button class="btn-primary" id="bucketPolicySave" onclick="saveBucketPolicy()">
+          <button class="btn-primary" id="bucketPolicySave" data-needs="policy-write" onclick="saveBucketPolicy()">
             <i data-icon="check-circle"></i>
             Save
           </button>
@@ -631,11 +683,11 @@ SPDX-License-Identifier: AGPL-3.0-only
         </div>
         <div class="modal-footer">
           <button class="btn-secondary" onclick="closeDialog('bucketCorsModal')">Cancel</button>
-          <button id="bucketCorsRemove" class="btn-danger hidden" onclick="removeBucketCors(this)">
+          <button id="bucketCorsRemove" class="btn-danger hidden" data-needs="cors-write" onclick="removeBucketCors(this)">
             <i data-icon="trash"></i>
             Remove
           </button>
-          <button class="btn-primary" onclick="saveBucketCors()">
+          <button class="btn-primary" data-needs="cors-write" onclick="saveBucketCors()">
             <i data-icon="check-circle"></i>
             Save
           </button>
@@ -686,7 +738,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         </div>
         <div class="modal-footer">
           <button class="btn-secondary" onclick="closeDialog('bucketVersioningModal')">Cancel</button>
-          <button class="btn-primary" onclick="saveBucketVersioning()">
+          <button class="btn-primary" data-needs="versioning-write" onclick="saveBucketVersioning()">
             <i data-icon="check-circle"></i>
             Save
           </button>
@@ -921,7 +973,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         </div>
         <div class="modal-footer">
           <button class="btn-secondary" onclick="closeDialog('bucketLifecycleModal')">Cancel</button>
-          <button class="btn-primary" onclick="saveBucketLifecycle()">
+          <button class="btn-primary" data-needs="lifecycle-write" onclick="saveBucketLifecycle()">
             <i data-icon="check-circle"></i>
             Save
           </button>
@@ -929,9 +981,62 @@ SPDX-License-Identifier: AGPL-3.0-only
       </div>
     </div>
     <div th:replace="~{fragments/shell :: footer}"></div>
+    <script th:replace="~{fragments/site-access :: script}"></script>
     <script th:inline="javascript">
       window.BUCKET = /*[[${bucket}]]*/ '';
       window.PREFIX = /*[[${prefix}]]*/ '';
+      window.SITES_PATH = /*[[@{/sites/}]]*/ '/sites/';
+      function openPublishDialog() {
+        document.getElementById('publishLocation').textContent = `${BUCKET}/${PREFIX || ''}`;
+        document.getElementById('publishForm').classList.remove('hidden');
+        document.getElementById('publishResult').classList.add('hidden');
+        document.getElementById('publishButton').classList.remove('hidden');
+        const folder = (PREFIX || '').split('/').filter(Boolean).pop() || BUCKET;
+        document.getElementById('publishName').value = folder
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .slice(0, 63)
+          .replace(/^-+|-+$/g, '');
+        previewSiteAddress();
+        siteAccess.set('publish', 'PUBLIC');
+        openDialog('publishModal');
+      }
+      function previewSiteAddress() {
+        const name = document.getElementById('publishName').value.trim().toLowerCase();
+        document.getElementById('publishAddress').textContent =
+          new URL(`${SITES_PATH}${name || '…'}/`, location.href).href.replace('%E2%80%A6', '…');
+      }
+      async function publishSite() {
+        const button = document.getElementById('publishButton');
+        button.disabled = true;
+        try {
+          const response = await apiFetch('/api/sites', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: document.getElementById('publishName').value,
+              bucket: BUCKET,
+              prefix: PREFIX || '',
+              indexDocument: document.getElementById('publishIndex').value,
+              errorDocument: document.getElementById('publishError').value,
+              ...siteAccess.read('publish'),
+            }),
+          });
+          if (!response.ok) {
+            showToast(await getResponseErrorMessage(response, 'Failed to host the site'), 'danger');
+            return;
+          }
+          const site = await response.json();
+          const link = document.getElementById('publishUrl');
+          link.href = `${SITES_PATH}${site.name}/`;
+          link.textContent = link.href;
+          document.getElementById('publishForm').classList.add('hidden');
+          document.getElementById('publishResult').classList.remove('hidden');
+          button.classList.add('hidden');
+        } finally {
+          button.disabled = false;
+        }
+      }
       window.HIGHLIGHT_OBJECT_KEY = /*[[${highlight}]]*/ '';
       window.IS_ADMIN = /*[[${isAdmin}]]*/ false;
       window.IMAGE_THUMBNAILS = {
@@ -945,11 +1050,12 @@ SPDX-License-Identifier: AGPL-3.0-only
         ensureS3ConfigDialog();
         // The bucket list's card menu deep-links here to open a settings dialog straight away.
         const requestedDialog = new URLSearchParams(location.search).get('dialog');
-        if (['permissions', 'cors', 'versioning', 'lifecycle'].includes(requestedDialog)) {
+        if (['permissions', 'cors', 'versioning', 'lifecycle', 'host'].includes(requestedDialog)) {
           const url = new URL(location.href);
           url.searchParams.delete('dialog');
           history.replaceState(null, '', url);
-          if (requestedDialog === 'permissions') openBucketPolicyDialog();
+          if (requestedDialog === 'host') document.getElementById('publishModal') && openPublishDialog();
+          else if (requestedDialog === 'permissions') openBucketPolicyDialog();
           else if (requestedDialog === 'versioning') openBucketVersioningDialog();
           else if (requestedDialog === 'lifecycle') openBucketLifecycleDialog();
           else openBucketCorsDialog();
@@ -1485,10 +1591,10 @@ SPDX-License-Identifier: AGPL-3.0-only
               );
             if (!v.deleteMarker && !v.latest)
               actions.push(
-                `<button class="btn-icon" title="Restore this version" aria-label="Restore version" data-act="restore" data-vid="${esc(v.versionId)}"><i data-icon="arrow-path"></i></button>`,
+                `<button class="btn-icon" title="Restore this version" aria-label="Restore version" data-needs="write" data-act="restore" data-vid="${esc(v.versionId)}"><i data-icon="arrow-path"></i></button>`,
               );
             actions.push(
-              `<button class="btn-icon text-bad-500" title="${v.deleteMarker ? 'Remove delete marker' : 'Delete permanently'}" aria-label="Delete version" data-act="delete" data-vid="${esc(v.versionId)}" data-marker="${Boolean(v.deleteMarker)}"><i data-icon="trash"></i></button>`,
+              `<button class="btn-icon text-bad-500" title="${v.deleteMarker ? 'Remove delete marker' : 'Delete permanently'}" aria-label="Delete version" data-needs="delete" data-act="delete" data-vid="${esc(v.versionId)}" data-marker="${Boolean(v.deleteMarker)}"><i data-icon="trash"></i></button>`,
             );
             return `<tr><td title="${esc(describeDateTime(v.lastModified))}">${esc(formatDateTime(v.lastModified, { seconds: true }))}</td>
               <td>${v.deleteMarker ? '' : esc(formatBytes(v.size))}</td>

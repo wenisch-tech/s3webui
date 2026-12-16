@@ -20,6 +20,7 @@ import { globalSearchPagePath, globalSearchResultPath } from './global-search.mj
 import { bucketSearchApiPath, formatObjectSize, relativeBucketResultParent,
   relativeBucketResultPath } from './bucket-search.mjs';
 import { renderIcons as renderHeroicons } from './icons.mjs';
+import { initKeyPermissions, REASON } from './key-permissions.mjs';
 import { describeFailure, failureMessage } from './errors.mjs';
 import { createBusyTracker } from './busy.mjs';
 import { createPageRefresher } from './refresh.mjs';
@@ -148,7 +149,11 @@ document.addEventListener('click', busy.capture, true);
 const apiFetch = (url, options = {}) => {
   const method = (options.method || 'GET').toUpperCase(), headers = new Headers(options.headers || {});
   if (!['GET','HEAD','OPTIONS','TRACE'].includes(method)) { const token = csrfToken(); if (token) headers.set('X-XSRF-TOKEN', token); }
-  return busy.track(fetch(appUrl(url), {...options, headers, credentials:'same-origin'}).catch(error => {
+  return busy.track(fetch(appUrl(url), {...options, headers, credentials:'same-origin'}).then(response => {
+    // A refusal may be news about what the key can do.
+    if (response.status === 403 && method !== 'GET') document.dispatchEvent(new Event('s3webui:refused'));
+    return response;
+  }).catch(error => {
     if (error.name === 'AbortError') throw error;
     throw new Error('Could not reach S3 Web UI. Check your connection and try again.');
   }));
@@ -258,6 +263,7 @@ function createBucketSearchResultRow(result) {
     actions.className = 'flex gap-1';
     const download = document.createElement('a');
     download.className = 'btn-icon';
+    download.dataset.needs = 'read';
     download.title = 'Download';
     download.setAttribute('aria-label', `Download ${result.name}`);
     download.href = appUrl(`/api/buckets/${encodeURIComponent(result.bucket)}/objects/download?${new URLSearchParams({ key: result.key })}`);
@@ -268,6 +274,7 @@ function createBucketSearchResultRow(result) {
     const rename = document.createElement('button');
     rename.type = 'button';
     rename.className = 'btn-icon';
+    rename.dataset.needs = 'write delete';
     rename.title = 'Rename';
     rename.setAttribute('aria-label', `Rename ${result.name}`);
     rename.addEventListener('click', () => window.openRenameModal(result.key, result.name));
@@ -278,6 +285,7 @@ function createBucketSearchResultRow(result) {
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'btn-icon text-bad-500';
+    remove.dataset.needs = 'delete';
     remove.title = 'Delete';
     remove.setAttribute('aria-label', `Delete ${result.name}`);
     remove.addEventListener('click', () => window.confirmDeleteObject(result.key));
@@ -714,3 +722,22 @@ window.placeMenu = (toggle, menu, attempts = 10) => {
 
 window.showToast = (message, type = 'info') => { const container = document.getElementById('toastContainer'); if (!container) return; const toast = document.createElement('div'); toast.className = `toast ${type}`; toast.setAttribute('role', 'status'); toast.innerHTML = `<span>${String(message || '').replace(/[<>"'&]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span><button class="btn-icon shrink-0" aria-label="Dismiss"><i data-icon="x-mark"></i></button>`; toast.querySelector('button').onclick = () => toast.remove(); container.appendChild(toast); renderIcons(); // Errors stay until dismissed; the same error is not stacked twice.
   if (type === 'danger') [...container.children].filter(other => other !== toast && other.textContent === toast.textContent).forEach(other => other.remove()); else setTimeout(() => toast.remove(), 4500); };
+
+// The page's own scripts set window.BUCKET before this file runs.
+const startKeyPermissions = () => {
+  const permissions = initKeyPermissions({
+    fetchJson: async url => {
+      const response = await apiFetch(url, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    },
+    notify: (message, type) => window.showToast(message, type),
+  });
+  window.keyDenies = need => {
+    if (!permissions.denies(need)) return false;
+    window.showToast(REASON, 'danger');
+    return true;
+  };
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startKeyPermissions);
+else startKeyPermissions();

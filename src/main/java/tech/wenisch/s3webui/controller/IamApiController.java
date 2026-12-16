@@ -20,6 +20,7 @@ import tech.wenisch.s3webui.model.iam.IamPolicySummary;
 import tech.wenisch.s3webui.model.iam.IamTarget;
 import tech.wenisch.s3webui.model.iam.IamUser;
 import tech.wenisch.s3webui.service.BucketVisibilityService;
+import tech.wenisch.s3webui.service.KeyPermissionService;
 import tech.wenisch.s3webui.service.IamService;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -56,8 +57,18 @@ public class IamApiController {
         this.bucketVisibilityService = bucketVisibilityService;
     }
 
-    /** Policy and membership changes can change which buckets a key may browse. */
+    private KeyPermissionService keyPermissions;
+
+    @Autowired
+    void setKeyPermissionService(KeyPermissionService keyPermissions) {
+        this.keyPermissions = keyPermissions;
+    }
+
+    /** Policy and membership changes can change what a key may do. */
     private void accessChanged() {
+        if (keyPermissions != null) {
+            keyPermissions.invalidate();
+        }
         if (bucketVisibilityService != null) {
             bucketVisibilityService.invalidate();
         }

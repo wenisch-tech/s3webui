@@ -23,6 +23,7 @@ The history records changes made through S3 Web UI. Failed audited operations re
 | Action | Recorded for |
 |---|---|
 | `CREATE` | uploads, new folders and buckets, new IAM users, keys, groups and policies, added trusted certificates |
+| `PUBLISH` / `UNPUBLISH` | a folder was published as a [hosted site](Hosted-Sites.md) or taken offline |
 | `EDIT` | renames, restored versions, bucket policy, CORS, versioning and lifecycle changes, IAM changes |
 | `DELETE` | deleted objects, versions, buckets and bucket settings, IAM entries and trusted certificates |
 | `COPY`, `MOVE` | copying and moving objects |

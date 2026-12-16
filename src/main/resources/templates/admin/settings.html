@@ -134,6 +134,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                   <th>Source</th>
                   <th>Role</th>
                   <th>Status</th>
+                  <th>Hosting</th>
                   <th>Last login</th>
                   <th class="text-right">Actions</th>
                 </tr>
@@ -213,6 +214,34 @@ SPDX-License-Identifier: AGPL-3.0-only
               Shows thumbnails and a hover preview for images in the object listing. Each one reads
               the whole object from S3, up to the configured size limit. Images can still be opened
               with the preview button when this is off. Enabled by default.
+            </p>
+          </div>
+          <div class="mt-5 border-t border-line pt-5">
+            <div class="mb-2 flex items-center gap-2">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="showSitesToUsersWithAccess"
+                onchange="saveGeneralSettings()"
+              />
+              <label class="text-sm" for="showSitesToUsersWithAccess">Always show hosted sites to users with access</label>
+            </div>
+            <p class="text-sm text-slate-500">
+              Users who may not host sites also see the sites hosted with an S3 key they can use. Disabled by default.
+            </p>
+          </div>
+          <div class="mt-5 border-t border-line pt-5">
+            <div class="mb-2 flex items-center gap-2">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="showAllSitesToAllUsers"
+                onchange="saveGeneralSettings()"
+              />
+              <label class="text-sm" for="showAllSitesToAllUsers">Show all hosted sites to all users</label>
+            </div>
+            <p class="text-sm text-slate-500">
+              Every signed-in user sees every hosted site, including its bucket, folder, key name and publisher, whether or not they have access to the source. Disabled by default.
             </p>
           </div>
           <section class="mt-5 border-t border-line pt-5" aria-labelledby="certificatesTitle">
@@ -929,6 +958,12 @@ SPDX-License-Identifier: AGPL-3.0-only
                                onchange="updateUser(Number(this.getAttribute('data-id')), {enabled: this.checked})"/>
                     </div>
                 </td>
+                <td data-label="Hosting">
+                    <input class="form-check-input" type="checkbox" data-id="${user.id}"
+                           aria-label="Allow ${escapeHtml(user.email)} to host sites"
+                           ${user.role === 'ADMIN' ? 'checked disabled title="Administrators can always host sites"' : `${user.canPublishSites ? 'checked' : ''} title="May host sites"`}
+                           onchange="updateUser(Number(this.getAttribute('data-id')), {canPublishSites: this.checked})"/>
+                </td>
                 <td data-label="Last login" class="text-sm text-slate-500">${user.lastLoginAt ? escapeHtml(formatDateTime(user.lastLoginAt)) : '—'}</td>
                 <td class="whitespace-nowrap text-right">
                     <button class="btn-icon" data-id="${user.id}" aria-label="Reset password for ${escapeHtml(user.email)}"
@@ -1048,6 +1083,9 @@ SPDX-License-Identifier: AGPL-3.0-only
         document.getElementById('showImageThumbnails').checked = Boolean(
           settings.showImageThumbnails,
         );
+        ['showSitesToUsersWithAccess', 'showAllSitesToAllUsers'].forEach((id) => {
+          document.getElementById(id).checked = Boolean(settings[id]);
+        });
       }
 
       async function saveGeneralSettings() {
@@ -1064,6 +1102,8 @@ SPDX-License-Identifier: AGPL-3.0-only
             allowUsersToRevealKeys,
             hideUnbrowsableBuckets,
             showImageThumbnails,
+            showSitesToUsersWithAccess: document.getElementById('showSitesToUsersWithAccess').checked,
+            showAllSitesToAllUsers: document.getElementById('showAllSitesToAllUsers').checked,
           }),
         });
 

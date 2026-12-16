@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import jakarta.servlet.http.HttpServletRequest;
 import tech.wenisch.s3webui.model.S3CredentialView;
 import tech.wenisch.s3webui.service.S3ConnectionSettingsService;
+import tech.wenisch.s3webui.service.SiteService;
 
 import java.util.List;
 import java.util.Optional;
@@ -37,6 +38,30 @@ public class GlobalModelAttributes {
         this.s3ConnectionSettingsService = s3ConnectionSettingsService;
         this.oidcProperties = oidcProperties;
         this.authenticationProperties = authenticationProperties;
+    }
+
+    private SiteService siteService;
+
+    @Autowired
+    void setSiteService(SiteService siteService) {
+        this.siteService = siteService;
+    }
+
+    /** Whether the bucket page offers to host a site. */
+    @ModelAttribute("canPublishSites")
+    public boolean canPublishSites(Authentication authentication) {
+        return siteService != null && siteService.canPublish(authentication);
+    }
+
+    /** Visitors' requests are served with the key, so it has to be a stored one. */
+    @ModelAttribute("hostingNeedsStoredKey")
+    public boolean hostingNeedsStoredKey(Authentication authentication) {
+        return isSignedIn(authentication) && s3ConnectionSettingsService.getActiveCredentialId() == null;
+    }
+
+    @ModelAttribute("showHostedSites")
+    public boolean showHostedSites(Authentication authentication) {
+        return siteService != null && siteService.showsList(authentication);
     }
 
     @ModelAttribute("oidcEnabled")

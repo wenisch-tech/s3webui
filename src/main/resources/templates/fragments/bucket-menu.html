@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-only
   @keydown.escape.window="open=false"
   @resize.window="open=false"
   @scroll.window="open=false"
-  th:attr="x-effect=${floating} ? 'open && $nextTick(() => placeMenu($refs.toggle, $refs.menu))' : null"
+  th:attr="data-perm-bucket=${name},x-effect=${floating} ? 'open && $nextTick(() => placeMenu($refs.toggle, $refs.menu))' : null"
 >
   <button
     type="button"
@@ -28,27 +28,31 @@ SPDX-License-Identifier: AGPL-3.0-only
       <i data-icon="folder-open"></i>
       Browse
     </a>
-    <a class="dropdown-item" th:href="@{/buckets/{b}(b=${name}, dialog='permissions')}">
+    <a class="dropdown-item" data-needs="policy-read" th:href="@{/buckets/{b}(b=${name}, dialog='permissions')}">
       <i data-icon="shield-check"></i>
       Permissions
     </a>
-    <a class="dropdown-item" th:href="@{/buckets/{b}(b=${name}, dialog='cors')}">
+    <a class="dropdown-item" data-needs="cors-read" th:href="@{/buckets/{b}(b=${name}, dialog='cors')}">
       <i data-icon="globe-alt"></i>
       CORS
     </a>
-    <a class="dropdown-item" th:href="@{/buckets/{b}(b=${name}, dialog='versioning')}">
+    <a class="dropdown-item" data-needs="versioning-read" th:href="@{/buckets/{b}(b=${name}, dialog='versioning')}">
       <i data-icon="clock"></i>
       Versioning
     </a>
-    <a class="dropdown-item" th:href="@{/buckets/{b}(b=${name}, dialog='lifecycle')}">
+    <a class="dropdown-item" data-needs="lifecycle-read" th:href="@{/buckets/{b}(b=${name}, dialog='lifecycle')}">
       <i data-icon="arrow-path"></i>
       Lifecycle
     </a>
-    <button class="dropdown-item" type="button" th:attr="data-bucket=${name}" onclick="openMigration(this.dataset.bucket)">
+    <a class="dropdown-item" th:if="${canPublishSites and !hostingNeedsStoredKey}" data-needs="read" th:href="@{/buckets/{b}(b=${name}, dialog='host')}">
+      <i data-icon="globe-alt"></i>
+      Host as site
+    </a>
+    <button class="dropdown-item" type="button" th:attr="data-bucket=${name}" data-needs="read" onclick="openMigration(this.dataset.bucket)">
       <i data-icon="arrows-right-left"></i>
       Migrate…
     </button>
-    <button class="dropdown-item text-bad-500" type="button" th:attr="data-bucket=${name}" onclick="confirmDeleteBucket(this.dataset.bucket)">
+    <button class="dropdown-item text-bad-500" type="button" th:attr="data-bucket=${name}" data-needs="delete-bucket" onclick="confirmDeleteBucket(this.dataset.bucket)">
       <i data-icon="trash"></i>
       Delete
     </button>

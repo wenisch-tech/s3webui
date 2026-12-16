@@ -28,6 +28,8 @@ public class AppSetting {
 
     /** Whether the object listing loads thumbnails of image objects on its own. */
     public static final String SHOW_IMAGE_THUMBNAILS = "showImageThumbnails";
+    public static final String SHOW_SITES_TO_USERS_WITH_ACCESS = "showSitesToUsersWithAccess";
+    public static final String SHOW_ALL_SITES_TO_ALL_USERS = "showAllSitesToAllUsers";
 
     @Id
     @Column(name = "setting_key")

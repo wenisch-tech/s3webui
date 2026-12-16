@@ -71,3 +71,15 @@ Deleting a bucket requires typing its name. A non-empty bucket is deleted only w
 - [Bucket policies and CORS](Bucket-Configuration.md)
 - [Audit history](Audit-History.md)
 - [S3 key management](../Administration/S3-Key-Management.md)
+
+## Disabled actions
+
+S3 Web UI disables actions the current S3 key is not allowed to perform. S3 offers no way to ask for a key's permissions, so the application finds out in the folder or bucket you are looking at:
+
+| Action | How it is found out |
+|---|---|
+| Download, preview, host as site; opening Permissions, CORS, Versioning, Lifecycle | the application reads and sees whether that is refused |
+| Upload and new folder | a test upload that storage has to reject (wrong checksum); "Access denied" disables the action, nothing is stored |
+| Delete, rename, move; saving bucket settings; deleting or creating a bucket | cannot be tested safely. These stay enabled until storage refuses one, then stay disabled for a few minutes |
+
+The test upload appears as a rejected request in your storage's logs. Results are cached for five minutes, and policy or IAM changes made in S3 Web UI clear them. This only affects what the interface offers; your storage enforces the permissions.

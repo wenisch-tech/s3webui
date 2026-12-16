@@ -13,6 +13,7 @@ import tech.wenisch.s3webui.model.S3ObjectDto;
 import tech.wenisch.s3webui.service.AuditHistoryService;
 import tech.wenisch.s3webui.service.BucketVisibilityService;
 import tech.wenisch.s3webui.service.GlobalSearchService;
+import tech.wenisch.s3webui.service.KeyPermissionService;
 import tech.wenisch.s3webui.service.ImageTypes;
 import tech.wenisch.s3webui.service.S3Service;
 import jakarta.servlet.http.HttpServletRequest;
@@ -79,6 +80,7 @@ public class S3ApiController {
             invalidateSearchCatalog();
             auditHistoryService.record(username(principal), "CREATE", "BUCKET", name, null, "Created bucket");
         } catch (Exception ex) {
+            learnRefusal(ex, "create-bucket", "", "");
             recordFailure(principal, "CREATE", "BUCKET", name, null, ex);
             throw ex;
         }
@@ -100,6 +102,7 @@ public class S3ApiController {
             auditHistoryService.record(username(principal), "DELETE", "BUCKET", bucket, null,
                     force ? "Deleted bucket including all contents" : "Deleted bucket");
         } catch (Exception ex) {
+            learnRefusal(ex, "delete-bucket", bucket, "");
             recordFailure(principal, "DELETE", "BUCKET", bucket, null, ex);
             throw ex;
         }
@@ -135,6 +138,7 @@ public class S3ApiController {
             invalidateSearchCatalog();
             auditHistoryService.record(username(principal), "DELETE", "OBJECT", bucket, key, "Deleted object");
         } catch (Exception ex) {
+            learnRefusal(ex, "delete", bucket, key);
             recordFailure(principal, "DELETE", "OBJECT", bucket, key, ex);
             throw ex;
         }
@@ -156,6 +160,7 @@ public class S3ApiController {
                 auditHistoryService.record(username(principal), "DELETE", "OBJECT", bucket, key, "Deleted object");
             }
         } catch (Exception ex) {
+            learnRefusal(ex, "delete", bucket, keys.get(0));
             recordFailure(principal, "DELETE", "OBJECT", bucket, null, ex);
             throw ex;
         }
@@ -556,6 +561,7 @@ public class S3ApiController {
             invalidateBucketVisibility();
             auditHistoryService.record(username(principal), "EDIT", "BUCKET", bucket, null, "Updated bucket policy");
         } catch (Exception ex) {
+            learnRefusal(ex, "policy-write", bucket, "");
             recordFailure(principal, "EDIT", "BUCKET", bucket, null, ex);
             throw ex;
         }
@@ -569,6 +575,7 @@ public class S3ApiController {
             invalidateBucketVisibility();
             auditHistoryService.record(username(principal), "DELETE", "BUCKET", bucket, null, "Removed bucket policy");
         } catch (Exception ex) {
+            learnRefusal(ex, "policy-write", bucket, "");
             recordFailure(principal, "DELETE", "BUCKET", bucket, null, ex);
             throw ex;
         }
@@ -594,6 +601,7 @@ public class S3ApiController {
             s3Service.putBucketCors(bucket, request.corsRules());
             auditHistoryService.record(username(principal), "EDIT", "BUCKET", bucket, null, "Updated CORS configuration");
         } catch (Exception ex) {
+            learnRefusal(ex, "cors-write", bucket, "");
             recordFailure(principal, "EDIT", "BUCKET", bucket, null, ex);
             throw ex;
         }
@@ -606,6 +614,7 @@ public class S3ApiController {
             s3Service.deleteBucketCors(bucket);
             auditHistoryService.record(username(principal), "DELETE", "BUCKET", bucket, null, "Removed CORS configuration");
         } catch (Exception ex) {
+            learnRefusal(ex, "cors-write", bucket, "");
             recordFailure(principal, "DELETE", "BUCKET", bucket, null, ex);
             throw ex;
         }
@@ -637,6 +646,7 @@ public class S3ApiController {
             s3Service.putBucketVersioning(bucket, request.enabled(), request.maxVersions(), request.noncurrentDays());
             auditHistoryService.record(username(principal), "EDIT", "BUCKET", bucket, null, "Updated versioning configuration");
         } catch (Exception ex) {
+            learnRefusal(ex, "versioning-write", bucket, "");
             recordFailure(principal, "EDIT", "BUCKET", bucket, null, ex);
             throw ex;
         }
@@ -661,6 +671,7 @@ public class S3ApiController {
             s3Service.putBucketLifecycle(bucket, rules);
             auditHistoryService.record(username(principal), "EDIT", "BUCKET", bucket, null, "Updated lifecycle rules");
         } catch (Exception ex) {
+            learnRefusal(ex, "lifecycle-write", bucket, "");
             recordFailure(principal, "EDIT", "BUCKET", bucket, null, ex);
             throw ex;
         }
@@ -733,7 +744,25 @@ public class S3ApiController {
         return principal == null ? null : principal.getName();
     }
 
+    private KeyPermissionService keyPermissions;
+
+    @Autowired
+    void setKeyPermissionService(KeyPermissionService keyPermissions) {
+        this.keyPermissions = keyPermissions;
+    }
+
+    /** A refused deletion can only be learned from trying it. */
+    private void learnRefusal(Exception failure, String action, String bucket, String key) {
+        if (keyPermissions != null && failure instanceof RuntimeException runtime) {
+            String parent = key.substring(0, key.lastIndexOf('/', key.length() - 2) + 1);
+            keyPermissions.learn(runtime, action, bucket, parent);
+        }
+    }
+
     private void invalidateBucketVisibility() {
+        if (keyPermissions != null) {
+            keyPermissions.invalidate();
+        }
         if (bucketVisibilityService != null) {
             bucketVisibilityService.invalidate();
         }

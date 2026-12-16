@@ -107,6 +107,7 @@ a real deployment.
 -  **Prometheus metrics** — optional endpoint with storage usage per bucket, S3 key health and application activity, plus a ready-made Grafana dashboard ([docs](docs/Administration/Monitoring.md))
 -  **Drag and drop upload** — drop files or whole folders anywhere on a bucket page, onto a folder, or onto a bucket on the dashboard
 -  **Folder download** — download any folder, or a multi-selection of files and folders, as a ZIP (streamed, up to 10,000 objects)
+-  **Hosted sites** — serve a bucket or folder as a public, sandboxed static website under a name you choose, on any S3 backend, for users you allow ([docs](docs/Usage/Hosted-Sites.md))
 -  **Create buckets** — create new buckets directly from the UI
 -  **Migration** — copy or move whole buckets, folders or files to another S3 key in a two-pane dialog; the transfer runs on the server (nothing is downloaded), survives closing the browser or restarting the server, and shows live progress with a cancel button ([docs](docs/Usage/Migration.md))
 -  **Visual permission editor** — grant users (or everyone) List / Read / Write / Delete / Full control on a bucket, or give an IAM user or group access to buckets, with toggle chips; switch to the JSON policy editor (syntax highlighting, inline validation) at any time

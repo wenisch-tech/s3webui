@@ -84,7 +84,8 @@ public class AdminApiController {
 
     @PutMapping("/users/{id}")
     public UserResponse updateUser(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
-        return toResponse(userService.updateUser(id, request.role(), request.enabled(), request.displayName()));
+        return toResponse(userService.updateUser(id, request.role(), request.enabled(), request.displayName(),
+                request.canPublishSites()));
     }
 
     @PostMapping("/users/{id}/password")
@@ -110,7 +111,9 @@ public class AdminApiController {
                 appSettingsService.isUserSuppliedCredentialsAllowed(),
                 appSettingsService.areUsersAllowedToRevealKeys(),
                 appSettingsService.areUnbrowsableBucketsHidden(),
-                appSettingsService.areImageThumbnailsShown());
+                appSettingsService.areImageThumbnailsShown(),
+                appSettingsService.areSitesShownToUsersWithAccess(),
+                appSettingsService.areAllSitesShownToAllUsers());
     }
 
     @PutMapping("/settings")
@@ -124,6 +127,12 @@ public class AdminApiController {
         }
         if (request.showImageThumbnails() != null) {
             appSettingsService.setImageThumbnailsShown(request.showImageThumbnails());
+        }
+        if (request.showSitesToUsersWithAccess() != null) {
+            appSettingsService.setSitesShownToUsersWithAccess(request.showSitesToUsersWithAccess());
+        }
+        if (request.showAllSitesToAllUsers() != null) {
+            appSettingsService.setAllSitesShownToAllUsers(request.showAllSitesToAllUsers());
         }
         return getSettings();
     }
@@ -159,6 +168,7 @@ public class AdminApiController {
                 user.getRole(),
                 user.getProvider(),
                 user.isEnabled(),
+                Boolean.TRUE.equals(user.getCanPublishSites()),
                 user.getLastLoginAt(),
                 user.getCreatedAt());
     }
@@ -221,7 +231,8 @@ public class AdminApiController {
         }
     }
 
-    public record UpdateUserRequest(UserRole role, Boolean enabled, String displayName) {
+    public record UpdateUserRequest(UserRole role, Boolean enabled, String displayName,
+                                    Boolean canPublishSites) {
     }
 
     public record ResetPasswordRequest(String password) {
@@ -234,12 +245,14 @@ public class AdminApiController {
             UserRole role,
             AuthProvider provider,
             boolean enabled,
+            boolean canPublishSites,
             LocalDateTime lastLoginAt,
             LocalDateTime createdAt
     ) {
     }
 
     public record SettingsResponse(Boolean allowUserSuppliedCredentials, Boolean allowUsersToRevealKeys,
-                                   Boolean hideUnbrowsableBuckets, Boolean showImageThumbnails) {
+                                   Boolean hideUnbrowsableBuckets, Boolean showImageThumbnails,
+                                   Boolean showSitesToUsersWithAccess, Boolean showAllSitesToAllUsers) {
     }
 }

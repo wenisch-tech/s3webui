@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.wenisch.s3webui.entity.GrantType;
 import tech.wenisch.s3webui.entity.S3Credential;
-import tech.wenisch.s3webui.entity.S3CredentialGrant;
 import tech.wenisch.s3webui.model.ResolvedCredential;
 import tech.wenisch.s3webui.model.S3CredentialView;
 import tech.wenisch.s3webui.repository.S3CredentialRepository;
@@ -132,38 +131,29 @@ public class S3CredentialAccessService {
             return false;
         }
 
-        Set<String> authorities = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toSet());
-        if (authorities.contains(ADMIN_AUTHORITY)) {
+        if (authentication.getAuthorities().stream().anyMatch(a -> ADMIN_AUTHORITY.equals(a.getAuthority()))) {
             return true;
         }
-
-        String email = AuthenticationIdentity.emailOf(authentication);
-        String principalName = authentication.getName();
-
-        for (S3CredentialGrant grant : credential.getGrants()) {
-            if (matches(grant, authorities, email, principalName)) {
-                return true;
-            }
-        }
-        return false;
+        return credential.getGrants().stream()
+                .anyMatch(grant -> matches(authentication, grant.getGrantType(), grant.getGrantValue()));
     }
 
-    private boolean matches(S3CredentialGrant grant, Set<String> authorities, String email, String principalName) {
-        GrantType type = grant.getGrantType();
+    /** Whether a grant targets this user. Key grants and hosted-site grants mean the same. */
+    static boolean matches(Authentication authentication, GrantType type, String value) {
         if (type == GrantType.ALL_AUTHENTICATED) {
             return true;
         }
-
-        String value = grant.getGrantValue();
         if (!hasText(value)) {
             return false;
         }
         String trimmed = value.trim();
+        Set<String> authorities = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
 
         return switch (type) {
-            case USER -> trimmed.equalsIgnoreCase(email) || trimmed.equalsIgnoreCase(principalName);
+            case USER -> trimmed.equalsIgnoreCase(AuthenticationIdentity.emailOf(authentication))
+                    || trimmed.equalsIgnoreCase(authentication.getName());
             case ROLE -> authorities.contains(ROLE_PREFIX + trimmed) || authorities.contains(trimmed);
             case GROUP -> authorities.contains(GROUP_PREFIX + trimmed)
                     || authorities.contains(GROUP_PREFIX + stripLeadingSlash(trimmed));

@@ -40,6 +40,9 @@ public class AppUser {
     @Builder.Default
     private boolean enabled = true;
 
+    /** May host sites; null means no. Administrators may regardless. */
+    private Boolean canPublishSites;
+
     @Enumerated(EnumType.STRING)
     private UserRole role;
 

@@ -58,6 +58,26 @@ public class AppSettingsService {
     }
 
     @Transactional(readOnly = true)
+    public boolean areSitesShownToUsersWithAccess() {
+        return getBoolean(AppSetting.SHOW_SITES_TO_USERS_WITH_ACCESS, false);
+    }
+
+    @Transactional
+    public void setSitesShownToUsersWithAccess(boolean shown) {
+        setValue(AppSetting.SHOW_SITES_TO_USERS_WITH_ACCESS, Boolean.toString(shown));
+    }
+
+    @Transactional(readOnly = true)
+    public boolean areAllSitesShownToAllUsers() {
+        return getBoolean(AppSetting.SHOW_ALL_SITES_TO_ALL_USERS, false);
+    }
+
+    @Transactional
+    public void setAllSitesShownToAllUsers(boolean shown) {
+        setValue(AppSetting.SHOW_ALL_SITES_TO_ALL_USERS, Boolean.toString(shown));
+    }
+
+    @Transactional(readOnly = true)
     public boolean getBoolean(String key, boolean defaultValue) {
         return settingRepository.findById(key)
                 .map(AppSetting::getSettingValue)

@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -463,7 +464,13 @@ public class S3Service {
                     .build());
             if (response.hasErrors() && !response.errors().isEmpty()) {
                 var err = response.errors().get(0);
-                throw new IllegalStateException("Failed to delete '" + err.key() + "': " + err.message());
+                String message = "Failed to delete '" + err.key() + "': " + err.message();
+                if ("AccessDenied".equals(err.code())) {
+                    throw S3Exception.builder().statusCode(403).message(message)
+                            .awsErrorDetails(AwsErrorDetails.builder().errorCode(err.code()).errorMessage(message).build())
+                            .build();
+                }
+                throw new IllegalStateException(message);
             }
         }
     }

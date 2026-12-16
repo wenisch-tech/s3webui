@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tech.wenisch.s3webui.service.DuplicateBucketException;
 import tech.wenisch.s3webui.service.JobNotFoundException;
+import tech.wenisch.s3webui.service.SiteNotFoundException;
 import tech.wenisch.s3webui.service.MissingS3ConfigurationException;
 import tech.wenisch.s3webui.service.SecretDecryptionException;
 import tech.wenisch.s3webui.service.iam.RustFsAdminException;
@@ -33,6 +34,11 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(JobNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleJobNotFound(JobNotFoundException exception) {
+        return ResponseEntity.status(404).body(Map.of("message", resolveMessage(exception)));
+    }
+
+    @ExceptionHandler(SiteNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleSiteNotFound(SiteNotFoundException exception) {
         return ResponseEntity.status(404).body(Map.of("message", resolveMessage(exception)));
     }
 

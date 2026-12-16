@@ -16,6 +16,7 @@ Use an S3 SDK or the storage provider's API for programmatic object-storage inte
 | `/api/buckets` | Create/list/delete buckets; list, search, upload, download, image and PDF preview (`GET /api/buckets/{bucket}/objects/preview?key=`), partial reads (`GET /api/buckets/{bucket}/objects/range?key=`), rename, copy, move, delete objects; bucket statistics, policies, CORS, versioning and retention, and multipart upload lifecycle. |
 | `/api/migrations` | Start, list, cancel and dismiss server-side migrations to another S3 key, and browse the target key's buckets and folders. The source is the session's current key. |
 | `/api/search` | Global search over the selected key's accessible buckets. |
+| `/api/sites` | List, publish, change and unpublish [hosted sites](../Usage/Hosted-Sites.md). Hosting needs the permission; the files are read with the session's current stored key. The sites themselves are public under `/sites/{name}/`. |
 | `/api/history` | Audit entries visible to the signed-in identity. |
 | `/api/admin` | Administrator-only stored credentials, local users, and runtime options. |
 | `/api/admin/iam` | Administrator-only storage-backend IAM capability, identity, key, group, membership, and policy operations. |

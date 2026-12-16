@@ -143,6 +143,11 @@ public class UiController {
         return "access-denied";
     }
 
+    @GetMapping("/sites")
+    public String sites() {
+        return "sites";
+    }
+
     @GetMapping("/history")
     public String history() {
         return "history";
