@@ -65,6 +65,53 @@ class S3ApiControllerTest {
         return response;
     }
 
+    private MockHttpServletResponse range(S3Service s3Service, String range, String ifMatch) throws IOException {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        new S3ApiController(s3Service, mock(AuditHistoryService.class), jsonMapper)
+                .readObjectRange("b", "a.parquet", range, ifMatch, response);
+        return response;
+    }
+
+    private static S3Service rangeService(String range, String ifMatch, String contentRange) {
+        S3Service s3Service = mock(S3Service.class);
+        when(s3Service.getObjectRange("b", "a.parquet", range, ifMatch)).thenReturn(new ResponseInputStream<>(
+                GetObjectResponse.builder().eTag("\"v1\"").contentRange(contentRange).contentLength(4L).build(),
+                AbortableInputStream.create(new ByteArrayInputStream("PAR1".getBytes(StandardCharsets.UTF_8)))));
+        return s3Service;
+    }
+
+    @Test
+    void aByteRangeIsServedAsPartialContent() throws IOException {
+        for (String requested : List.of("bytes=6-9", "bytes=6-", "bytes=-4")) {
+            MockHttpServletResponse response = range(
+                    rangeService(requested, "\"v1\"", "bytes 6-9/10"), requested, "\"v1\"");
+
+            assertThat(response.getStatus()).isEqualTo(206);
+            assertThat(response.getContentAsString()).isEqualTo("PAR1");
+            assertThat(response.getHeader("Content-Range")).isEqualTo("bytes 6-9/10");
+            assertThat(response.getHeader("ETag")).isEqualTo("\"v1\"");
+            assertThat(response.getHeader("Content-Disposition")).isEqualTo("attachment");
+            assertThat(response.getHeader("Cache-Control")).isEqualTo("private, no-store");
+        }
+    }
+
+    @Test
+    void anythingButOneByteRangeIsRejectedWithoutReadingTheObject() throws IOException {
+        S3Service s3Service = mock(S3Service.class);
+        for (String requested : new String[] {null, "", "bytes=-", "bytes=-0", "bytes=9-6", "bytes=0-1,4-5", "rows=0-1"}) {
+            assertThat(range(s3Service, requested, null).getStatus()).isEqualTo(416);
+        }
+        verify(s3Service, never()).getObjectRange(any(), any(), any(), any());
+    }
+
+    @Test
+    void aServerThatIgnoresTheRangeDoesNotGetTheWholeObjectForwarded() throws IOException {
+        MockHttpServletResponse response = range(rangeService("bytes=0-3", null, null), "bytes=0-3", null);
+
+        assertThat(response.getStatus()).isEqualTo(502);
+        assertThat(response.getContentAsByteArray()).isEmpty();
+    }
+
     @Test
     void anImageIsPreviewedInlineWithItsDetectedType() throws IOException {
         MockHttpServletResponse response = preview(PNG, null);

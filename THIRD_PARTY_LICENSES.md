@@ -25,3 +25,19 @@ S3WEBUI bundles the following fonts so the user interface does not depend on an 
 - Source: https://github.com/tailwindlabs/heroicons
 - License: MIT
 - Usage: the outline icon set is inlined into the JavaScript bundle (`src/main/frontend/icons.mjs`)
+
+# Third-party JavaScript libraries
+
+Bundled into the JavaScript bundle for Parquet inspection.
+
+## hyparquet 1.35.1 and hyparquet-compressors 1.1.5
+
+- Copyright: Hyperparam
+- Source: https://github.com/hyparam/hyparquet and https://github.com/hyparam/hyparquet-compressors
+- License: MIT
+
+## fzstd 0.1.1
+
+- Copyright: Arjun Barrett
+- Source: https://github.com/101arrowz/fzstd
+- License: MIT

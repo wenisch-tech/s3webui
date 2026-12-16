@@ -39,12 +39,16 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Slf4j
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
 public class S3ApiController {
+
+    private static final Pattern BYTE_RANGE = Pattern.compile("bytes=(\\d{0,18})-(\\d{0,18})");
 
     private final S3Service s3Service;
     private final AuditHistoryService auditHistoryService;
@@ -281,6 +285,62 @@ public class S3ApiController {
         if (etag != null) {
             response.setHeader(HttpHeaders.ETAG, etag);
         }
+    }
+
+    /**
+     * Serves one byte range of an object, so the browser can read parts of a large file such as the footer
+     * of a Parquet file. {@code If-Match} ties follow-up reads to the version the first one saw.
+     */
+    @GetMapping("/buckets/{bucket}/objects/range")
+    public void readObjectRange(
+            @PathVariable String bucket,
+            @RequestParam String key,
+            @RequestHeader(value = HttpHeaders.RANGE, required = false) String range,
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
+            HttpServletResponse response) throws IOException {
+        if (!isSingleByteRange(range)) {
+            response.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE);
+            return;
+        }
+        try (ResponseInputStream<GetObjectResponse> s3Stream = s3Service.getObjectRange(bucket, key, range, ifMatch)) {
+            GetObjectResponse meta = s3Stream.response();
+            if (meta.contentRange() == null) {
+                // The server ignored the range and is sending the whole object.
+                response.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+                s3Stream.abort();
+                return;
+            }
+            response.setStatus(HttpServletResponse.SC_PARTIAL_CONTENT);
+            response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
+            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment");
+            response.setHeader(HttpHeaders.CACHE_CONTROL, "private, no-store");
+            response.setHeader(HttpHeaders.CONTENT_RANGE, meta.contentRange());
+            if (meta.eTag() != null) {
+                response.setHeader(HttpHeaders.ETAG, meta.eTag());
+            }
+            if (meta.contentLength() != null) {
+                response.setContentLengthLong(meta.contentLength());
+            }
+            s3Stream.transferTo(response.getOutputStream());
+        }
+    }
+
+    /** Exactly one range: {@code bytes=a-b}, {@code bytes=a-} or the suffix form {@code bytes=-n}. */
+    private static boolean isSingleByteRange(String range) {
+        if (range == null) {
+            return false;
+        }
+        Matcher match = BYTE_RANGE.matcher(range);
+        if (!match.matches()) {
+            return false;
+        }
+        String first = match.group(1);
+        String last = match.group(2);
+        if (first.isEmpty()) {
+            return !last.isEmpty() && Long.parseLong(last) > 0;
+        }
+        // S3 ignores a backwards range and would send everything.
+        return last.isEmpty() || Long.parseLong(first) <= Long.parseLong(last);
     }
 
     /** Streams the selected files and folders (folders recursively) as one ZIP archive. */

@@ -228,6 +228,17 @@ public class S3Service {
                 .build());
     }
 
+    /** One byte range of an object; with {@code ifMatch} the read fails once the object has changed. */
+    public ResponseInputStream<GetObjectResponse> getObjectRange(String bucket, String key, String range,
+                                                                 String ifMatch) {
+        return s3Client.getObject(GetObjectRequest.builder()
+                .bucket(bucket)
+                .key(key)
+                .range(range)
+                .ifMatch(ifMatch)
+                .build());
+    }
+
     // ── Object versions ───────────────────────────────────────────────────
 
     /** All versions and delete markers of exactly this key, newest first. */

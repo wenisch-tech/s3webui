@@ -728,6 +728,55 @@
     </div>
 
     <div
+      id="parquetModal"
+      class="modal-backdrop hidden"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="parquetTitle"
+    >
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 class="modal-title min-w-0">
+            <i data-icon="table-cells"></i>
+            <span id="parquetTitle" class="break-all">Parquet file</span>
+          </h2>
+          <button class="btn-icon" onclick="closeDialog('parquetModal')" aria-label="Close" data-autofocus>
+            <i data-icon="x-mark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3 flex flex-wrap gap-2" role="tablist">
+          <button class="tab active" role="tab" type="button" data-parquet-tab="rows">Data</button>
+          <button class="tab" role="tab" type="button" data-parquet-tab="schema">Schema &amp; statistics</button>
+          <button class="tab" role="tab" type="button" data-parquet-tab="info">File info</button>
+          </div>
+          <div id="parquetStatus" class="parquet-status field-help hidden" aria-live="polite"></div>
+          <div data-parquet-panel="rows">
+            <details class="mb-2">
+              <summary id="parquetColumnCount" class="cursor-pointer text-sm">Columns</summary>
+              <div id="parquetColumnList" class="parquet-columns"></div>
+            </details>
+            <div id="parquetRows" class="parquet-scroll"></div>
+            <div class="mt-2 flex items-center gap-2">
+              <span id="parquetRange" class="field-help mr-auto"></span>
+              <button id="parquetPrevious" class="btn-secondary" type="button">Previous</button>
+              <button id="parquetNext" class="btn-secondary" type="button">Next</button>
+            </div>
+          </div>
+          <div id="parquetSchema" class="parquet-scroll hidden" data-parquet-panel="schema"></div>
+          <div id="parquetInfo" class="parquet-scroll hidden" data-parquet-panel="info"></div>
+        </div>
+        <div class="modal-footer">
+          <a id="parquetDownload" class="btn-primary ml-auto" href="#">
+            <i data-icon="arrow-down-tray"></i>
+            Download
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div
       id="versionsModal"
       class="modal-backdrop hidden"
       aria-hidden="true"

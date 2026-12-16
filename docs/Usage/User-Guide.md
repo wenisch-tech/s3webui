@@ -44,6 +44,26 @@ Use the **List view** and **Card view** buttons next to the search box to switch
 
 Thumbnails and hover previews load the whole image from S3, so they are limited to files up to 5 MB (`THUMBNAIL_MAX_SIZE_MB`). Larger images can still be opened with the preview button. Administrators can switch thumbnails and hover previews off with **Show image thumbnails** under **Settings → Options**; this reduces S3 requests and traffic while browsing.
 
+## Inspect Parquet files
+
+You can look into a `.parquet` file without downloading it. Select the **Inspect** button (table icon) in its row, or click the file name. The dialog has three tabs:
+
+| Tab | Shows |
+|---|---|
+| **Data** | 50 rows per page, with **Previous** and **Next**. Open **Columns** to choose what is shown; the first 20 columns are selected at the start. |
+| **Schema & statistics** | Each column with its type and whether it is optional, plus the minimum, maximum and number of nulls recorded in the file. |
+| **File info** | Number of rows and row groups, file size, compression, the program that wrote the file and its key/value metadata. |
+
+Only the parts of the file that are needed are read from S3, so large files open without being transferred as a whole. How much one page needs depends on the size of the file's row groups and on the selected columns. If it could be more than 50 MB, you are asked before it is loaded; select fewer columns to reduce it.
+
+Things to know:
+
+- Uncompressed, Snappy, Gzip, Zstd, Brotli and LZ4 files can be read. Encrypted Parquet files are not supported.
+- Statistics come from the file and are not recalculated. A value shows as **not recorded** if the writer left it out, and writers may shorten the minimum and maximum of long text.
+- Timestamps are shown in UTC, to the millisecond.
+- If the file is overwritten while it is open, loading stops with a message. Close the dialog and open it again.
+- The dialog only reads. It has no filtering, sorting or export; download the file for that.
+
 ## Bucket settings
 
 Within a bucket, administrators and users with the underlying S3 permissions can open:
@@ -58,7 +78,7 @@ For JSON examples and troubleshooting, see [Bucket policies and CORS](Bucket-Con
 
 ## History
 
-**History** shows activity performed through S3 Web UI, including uploads, downloads, deletes, renames, and IAM changes. Filter the table by user or action to investigate a workflow.
+**History** shows activity performed through S3 Web UI, including uploads, deletes, renames, copies, moves, and IAM changes. Downloads and other reads are not recorded. Filter the table by user or action to investigate a workflow.
 
 ![The History page lists newest actions first and can filter by user and action](../.img/history.png)
 

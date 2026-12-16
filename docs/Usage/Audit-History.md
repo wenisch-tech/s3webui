@@ -18,14 +18,24 @@ Each entry includes the timestamp, user, active S3 key, action, resource type, b
 
 ## Recorded activity
 
-The history records S3 Web UI actions such as bucket/object uploads, downloads, renames, copies, moves, deletes, bucket policy and CORS edits, and IAM mutations. Failed audited operations record an error detail when possible.
+The history records changes made through S3 Web UI. Failed audited operations record an error detail when possible.
+
+| Action | Recorded for |
+|---|---|
+| `CREATE` | uploads, new folders and buckets, new IAM users, keys, groups and policies, added trusted certificates |
+| `EDIT` | renames, restored versions, bucket policy, CORS, versioning and lifecycle changes, IAM changes |
+| `DELETE` | deleted objects, versions, buckets and bucket settings, IAM entries and trusted certificates |
+| `COPY`, `MOVE` | copying and moving objects |
+| `MIGRATE` | migrations to another S3 key |
+
+**Reading data is not recorded.** Downloads (including ZIP downloads), image previews and [Parquet inspection](User-Guide.md#inspect-parquet-files) leave no entry. To find out who read an object, use the access logs of your storage service. These show the S3 key that was used, not the S3 Web UI user.
 
 It is not a storage-backend audit log. Changes made with another S3 client, the AWS console, a provider CLI, or a provider-specific administration console do not appear here.
 
 ## Investigation workflow
 
 1. Filter by a user to see what that person did through the application.
-2. Filter by an action such as `DELETE`, `UPLOAD`, `MOVE`, or `EDIT`.
+2. Filter by an action such as `CREATE` (which includes uploads), `DELETE`, `MOVE`, or `EDIT`.
 3. Check the active credential and resource fields before restoring data or changing permissions.
 4. Use the storage provider's own audit trail as the source of truth for activity outside S3 Web UI.
 

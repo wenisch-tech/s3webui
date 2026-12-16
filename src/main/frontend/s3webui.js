@@ -22,6 +22,8 @@ import { createBusyTracker } from './busy.mjs';
 import { createPageRefresher } from './refresh.mjs';
 import { createFolderPicker, destinationProblem, cleanPath } from './folder-picker.mjs';
 import { initDeleteBucket } from './delete-bucket.mjs';
+import { openParquet } from './parquet-source.mjs';
+import { createParquetView, enhanceParquetRow, rangePath } from './parquet-view.mjs';
 
 function renderIcons() {
   renderHeroicons();
@@ -306,8 +308,22 @@ function openImagePreview(key) {
   openDialog('imagePreviewModal');
 }
 
+let parquetView = null;
+
+function openParquetDialog(key) {
+  parquetView ??= createParquetView({
+    openSource: objectKey => openParquet(appUrl(rangePath(window.BUCKET, objectKey)))
+  });
+  document.getElementById('parquetTitle').textContent = key.slice(key.lastIndexOf('/') + 1);
+  document.getElementById('parquetDownload').href =
+    appUrl(`/api/buckets/${encodeURIComponent(window.BUCKET)}/objects/download?${new URLSearchParams({ key })}`);
+  openDialog('parquetModal');
+  parquetView.open(key);
+}
+
 function enhanceObjectRow(row) {
   if (!window.BUCKET || !document.getElementById('imagePreviewModal')) return;
+  enhanceParquetRow(row, { open: openParquetDialog });
   imageHover ??= createHoverPreview();
   enhanceImageRow(row, {
     bucket: window.BUCKET,
@@ -331,6 +347,9 @@ function initImagePreviews() {
   // Drop the picture on close; removing the attribute (unlike src='') raises no error event.
   document.getElementById('imagePreviewModal')?.addEventListener('s3webui:dialogclosed',
     () => document.getElementById('imagePreviewImage').removeAttribute('src'));
+  // Frees the cached parts of the file and drops requests still under way.
+  document.getElementById('parquetModal')?.addEventListener('s3webui:dialogclosed',
+    () => parquetView?.reset());
 }
 document.addEventListener('DOMContentLoaded', initImagePreviews);
 
