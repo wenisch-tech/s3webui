@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.16.0 - 2026-12-17
+
+## [1.16.0](https://github.com/wenisch-tech/s3webui/compare/v1.15.7...v1.16.0) (2026-12-16)
+
+
+### Features
+
+* add feature to use bucket as hosted site ([6663f7f](https://github.com/wenisch-tech/s3webui/commit/6663f7ffa920338542cf359c1f09822b148c7943))
+* Added support for folder upload and introduced parallel upload of up to 4 files at the same time. ([26a8db8](https://github.com/wenisch-tech/s3webui/commit/26a8db8ac3fa5fab1353ca92417e6c0dc7957e44))
+* added support for inspecting parquet files ([963a1e8](https://github.com/wenisch-tech/s3webui/commit/963a1e8aecf601551cc2b5a543c429da7062b8ab))
+* added support for navigation via keyboard ([dec92bf](https://github.com/wenisch-tech/s3webui/commit/dec92bf3ab3efc548bf2c0ba9346122fef45b616))
+* introduced preview of common text formats and pdf via default browser viewer ([82d2e00](https://github.com/wenisch-tech/s3webui/commit/82d2e005cbcc6988bc01069e40007ed2e0c2bed4))
+
+
+### Bug Fixes
+
+* ensure backspace goes up in the navigation ([a1f475c](https://github.com/wenisch-tech/s3webui/commit/a1f475cd17204707b931fa485b3adb6855a86d6b))
+* fixed problem migration feature not working properly on same endpoint ([0da4750](https://github.com/wenisch-tech/s3webui/commit/0da4750c65da9888f96ea2762a23b9ef9e1af8b8))
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.16.0
+
+
 ## v1.15.7 - 2026-12-12
 
 ### [1.15.7](https://github.com/wenisch-tech/s3webui/compare/v1.15.6...v1.15.7) (2026-12-12)
