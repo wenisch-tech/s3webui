@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.16.1 - 2026-12-21
+
+### [1.16.1](https://github.com/wenisch-tech/s3webui/compare/v1.16.0...v1.16.1) (2026-12-21)
+
+
+
+Docker image: ghcr.io/wenisch-tech/s3webui:1.16.1
+
+
 ## v1.16.0 - 2026-12-17
 
 ## [1.16.0](https://github.com/wenisch-tech/s3webui/compare/v1.15.7...v1.16.0) (2026-12-16)
