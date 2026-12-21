@@ -102,7 +102,7 @@ jobs:
       - name: Add coverage summary to pull request
         if: always() && inputs.is_pull_request
         continue-on-error: true
-        uses: marocchino/sticky-pull-request-comment@v4.0.0
+        uses: marocchino/sticky-pull-request-comment@v4.0.2
         with:
           recreate: true
           path: code-coverage-results.md
