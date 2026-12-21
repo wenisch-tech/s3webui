@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/>
     </parent>
 
@@ -39,22 +39,14 @@
         <java.version>17</java.version>
         <!-- desktop launcher needs JavaFX; only compiled with -Pdesktop -->
         <desktop.exclude>tech/wenisch/s3webui/desktop/**</desktop.exclude>
-        <aws-sdk.version>2.60.4</aws-sdk.version>
-        <!-- Boot 4.1.1 still manages 11.0.24, which carries several CVEs (incl. CVE-2026-65182,
-             a security constraint bypass) fixed in 11.0.25. Override until Boot's BOM catches up. -->
-        <tomcat.version>11.0.30</tomcat.version>
-        <!-- Boot 4.1.2 manages Netty 4.2.19.Final; override to the newer 4.2.20.Final. -->
-        <netty.version>4.2.22.Final</netty.version>
-        <!-- Boot 4.1.2 still manages Thymeleaf 3.1.5, affected by SSTI sandbox bypasses
-             (e.g. CVE-2026-41901); 3.1.6+ carries further fixes. Override until Boot's BOM catches up. -->
-        <thymeleaf.version>3.1.7.RELEASE</thymeleaf.version>
-        <thymeleaf-extras-springsecurity.version>3.1.7.RELEASE</thymeleaf-extras-springsecurity.version>
-        <!-- Boot 4.1.1 manages Jackson 3.1.5; override until its BOM includes 3.1.6. -->
-        <jackson-bom.version>3.1.8</jackson-bom.version>
-        <postgresql.version>42.7.15</postgresql.version>
-        <!-- Boot 4.2.0 manages Hibernate ORM 7.4.15 / Validator 9.1.6; override to newest stable releases
-             for CVE fixes until Boot's BOM catches up. -->
-        <hibernate.version>7.4.18.Final</hibernate.version>
+        <aws-sdk.version>2.61.4</aws-sdk.version>
+        <!-- Version overrides: only keep these while they are ahead of Spring Boot's managed BOM versions
+             (Boot 4.2.1 currently manages tomcat 11.0.30, netty 4.2.22, thymeleaf 3.1.7, postgresql 42.7.15,
+             hibernate 7.4.18, jackson 3.1.9 / 2.21.9). Drop an override once Boot's BOM catches up. -->
+        <jackson-bom.version>3.3.1</jackson-bom.version>
+        <!-- Jackson 3.x still uses the 2.x jackson-annotations; 3.3.x needs 2.23+ (JsonApplyView). -->
+        <jackson-2-bom.version>2.23.1</jackson-2-bom.version>
+        <!-- Boot 4.2.1 manages Hibernate Validator 9.1.6; override to the newest stable release. -->
         <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
     </properties>
 
@@ -139,7 +131,6 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>${postgresql.version}</version>
             <scope>runtime</scope>
         </dependency>
 
@@ -376,7 +367,7 @@
                     <plugin>
                         <groupId>org.panteleyev</groupId>
                         <artifactId>jpackage-maven-plugin</artifactId>
-                        <version>1.8.0</version>
+                        <version>1.9.0</version>
                         <configuration>
                             <name>${desktop.app.name}</name>
                             <appVersion>${desktop.app.version}</appVersion>

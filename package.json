@@ -20,13 +20,13 @@
     "alpinejs": "3.17.6",
     "codemirror": "6.0.2",
     "heroicons": "2.2.0",
-    "hyparquet": "1.35.1",
+    "hyparquet": "1.35.3",
     "hyparquet-compressors": "1.1.5"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
     "esbuild": "0.28.2",
-    "hyparquet-writer": "0.18.9",
+    "hyparquet-writer": "0.18.12",
     "tailwindcss": "4.3.5"
   }
 }
