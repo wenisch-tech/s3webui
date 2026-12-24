@@ -39,7 +39,7 @@
         <java.version>17</java.version>
         <!-- desktop launcher needs JavaFX; only compiled with -Pdesktop -->
         <desktop.exclude>tech/wenisch/s3webui/desktop/**</desktop.exclude>
-        <aws-sdk.version>2.61.4</aws-sdk.version>
+        <aws-sdk.version>2.61.7</aws-sdk.version>
         <!-- Version overrides: only keep these while they are ahead of Spring Boot's managed BOM versions
              (Boot 4.2.1 currently manages tomcat 11.0.30, netty 4.2.22, thymeleaf 3.1.7, postgresql 42.7.15,
              hibernate 7.4.18, jackson 3.1.9 / 2.21.9). Drop an override once Boot's BOM catches up. -->
